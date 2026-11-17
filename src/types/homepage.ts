@@ -1,0 +1,41 @@
+export type DishCategory =
+  "francesinha" | "sushi" | "pizza" | "tradicional" | "sobremesa" | "hamburguer";
+
+export interface DishAuthor {
+  name: string;
+  initials: string;
+  rating: number; // 1 to 5
+}
+
+export interface DishItem {
+  id: string;
+  name: string;
+  restaurant: string;
+  city: string;
+  category: DishCategory;
+  gradient: string; // Tailwind gradient for poster placeholder
+  accentColor: string;
+  rating?: number;
+  author?: DishAuthor;
+}
+
+export interface ReviewItem {
+  id: string;
+  dishName: string;
+  restaurant: string;
+  city: string;
+  category: DishCategory;
+  gradient: string;
+  title: string;
+  content: string;
+  rating: number;
+  authorName: string;
+  authorInitials: string;
+  likesCount: number;
+  layoutVariant: "image-left" | "image-right";
+}
+
+export interface NavLinkItem {
+  label: string;
+  href: string;
+}

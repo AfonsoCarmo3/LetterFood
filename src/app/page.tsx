@@ -1,12 +1,45 @@
+import { Navbar } from "@/components/layout/Navbar";
+import { Footer } from "@/components/layout/Footer";
+import { HeroBanner } from "@/components/features/home/HeroBanner";
+import { DishSection } from "@/components/features/home/DishSection";
+import { LatestReviewsSection } from "@/components/features/home/LatestReviewsSection";
+import {
+  POPULAR_AMIGOS_DISHES,
+  POPULAR_PORTUGAL_DISHES,
+  LATEST_REVIEWS,
+} from "@/data/homepageData";
+
 export default function Home() {
   return (
-    <main className="min-h-screen flex items-center justify-center bg-zinc-950 text-white">
-      <div className="text-center space-y-2">
-        <h1 className="text-4xl font-extrabold tracking-tight">
-          Letter<span className="text-orange-500">Food</span>
-        </h1>
-        <p className="text-sm text-zinc-400">Ambiente pronto para desenvolvimento.</p>
-      </div>
-    </main>
+    <div className="min-h-screen flex flex-col bg-[#2F2E33] text-white">
+      {/* Top Navigation Bar */}
+      <Navbar />
+
+      {/* Main Content Area */}
+      <main className="flex-1 flex flex-col pb-16">
+        {/* Hero Section with Search Pill */}
+        <HeroBanner />
+
+        {/* Section 1: Popular entre amigos */}
+        <DishSection
+          title="Popular entre amigos"
+          moreHref="#amigos"
+          dishes={POPULAR_AMIGOS_DISHES}
+        />
+
+        {/* Section 2: Popular em Portugal */}
+        <DishSection
+          title="Popular em Portugal"
+          moreHref="#portugal"
+          dishes={POPULAR_PORTUGAL_DISHES}
+        />
+
+        {/* Section 3: Últimas Reviews */}
+        <LatestReviewsSection reviews={LATEST_REVIEWS} />
+      </main>
+
+      {/* Page Footer */}
+      <Footer />
+    </div>
   );
 }
