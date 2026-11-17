@@ -12,14 +12,16 @@ import {
   LATEST_REVIEWS,
 } from "@/data/homepageData";
 
-describe("Homepage - Layout and Feature Components", () => {
-  it("renders Navbar with brand logo, nav links and user avatar", () => {
-    render(<Navbar userName="João Carmo" />);
+describe("Homepage - Letterboxd Inspired Layout and Feature Components", () => {
+  it("renders Navbar with brand logo, nav links and user initials avatar", () => {
+    render(<Navbar userName="João Carmo" userInitials="JC" />);
 
     expect(screen.getByRole("link", { name: /LetterFood Início/i })).toBeInTheDocument();
-    expect(screen.getAllByText("LOGO").length).toBe(3);
+    expect(screen.getByText("PRATOS")).toBeInTheDocument();
+    expect(screen.getByText("RESTAURANTES")).toBeInTheDocument();
+    expect(screen.getByText("LISTAS")).toBeInTheDocument();
     expect(screen.getByLabelText(/Pesquisar/i)).toBeInTheDocument();
-    expect(screen.getByAltText("João Carmo")).toBeInTheDocument();
+    expect(screen.getByText("JC")).toBeInTheDocument();
   });
 
   it("renders HeroBanner with personalized greeting and search inputs", () => {
@@ -34,21 +36,21 @@ describe("Homepage - Layout and Feature Components", () => {
     expect(screen.getByPlaceholderText(/Pesquisar prato\.\.\./i)).toHaveValue("Francesinha");
   });
 
-  it("renders DishSection for 'Popular entre amigos' with author and rating stars", () => {
+  it("renders DishSection for 'Popular entre amigos' with poster cards, author and rating stars", () => {
     render(<DishSection title="Popular entre amigos" dishes={POPULAR_AMIGOS_DISHES} />);
 
     expect(screen.getByRole("heading", { name: "Popular entre amigos" })).toBeInTheDocument();
     expect(screen.getAllByText("Afonso").length).toBe(4);
-    expect(screen.getByAltText(/Prato de Francesinha Especial/i)).toBeInTheDocument();
-    expect(screen.getByAltText(/Prato de rolos de Sushi/i)).toBeInTheDocument();
+    expect(screen.getByText("Francesinha Especial")).toBeInTheDocument();
+    expect(screen.getByText("Combinado Sushi Tokusen")).toBeInTheDocument();
   });
 
   it("renders DishSection for 'Popular em Portugal'", () => {
     render(<DishSection title="Popular em Portugal" dishes={POPULAR_PORTUGAL_DISHES} />);
 
     expect(screen.getByRole("heading", { name: "Popular em Portugal" })).toBeInTheDocument();
-    expect(screen.getByAltText("Francesinha tradicional portuguesa")).toBeInTheDocument();
-    expect(screen.getByAltText("Combinado de sushi fresco")).toBeInTheDocument();
+    expect(screen.getByText("Francesinha Brasão")).toBeInTheDocument();
+    expect(screen.getByText("Degustação Freestyle")).toBeInTheDocument();
   });
 
   it("renders LatestReviewsSection with both featured reviews", () => {
@@ -59,6 +61,7 @@ describe("Homepage - Layout and Feature Components", () => {
     expect(
       screen.getByText("Sushi fresco e bem feito, só o arroz podia estar mais afinado"),
     ).toBeInTheDocument();
+    expect(screen.getByText(/42 pessoas gostaram/i)).toBeInTheDocument();
   });
 
   it("renders Footer with copyright and social links", () => {

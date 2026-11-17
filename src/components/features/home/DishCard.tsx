@@ -1,5 +1,7 @@
-import Image from "next/image";
+"use client";
+
 import { Star } from "lucide-react";
+import { DishPoster } from "@/components/ui/DishPoster";
 import type { DishItem } from "@/types/homepage";
 
 interface DishCardProps {
@@ -10,40 +12,31 @@ export function DishCard({ dish }: DishCardProps) {
   const author = dish.author;
 
   return (
-    <div className="flex flex-col w-full max-w-[344px] group">
-      {/* Dish Image Box */}
-      <div className="relative w-full aspect-[344/471] rounded-[20px] overflow-hidden bg-zinc-800 shadow-lg border border-white/5 transition-transform duration-300 group-hover:scale-[1.02]">
-        <Image
-          src={dish.imageSrc}
-          alt={dish.imageAlt}
-          fill
-          className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 344px"
-        />
-        {/* Subtle dark gradient overlay at bottom for depth */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-60" />
-      </div>
+    <div className="flex flex-col w-full max-w-[344px] group cursor-pointer">
+      {/* Poster Component (Letterboxd Style) */}
+      <DishPoster
+        name={dish.name}
+        restaurant={dish.restaurant}
+        city={dish.city}
+        category={dish.category}
+        gradient={dish.gradient}
+        accentColor={dish.accentColor}
+        rating={dish.rating}
+      />
 
-      {/* Author & Rating Pill (Rendered when author metadata is supplied) */}
+      {/* Reviewer / Friend metadata pill (Popular entre amigos) */}
       {author && (
-        <div className="flex items-center gap-3 mt-3.5 px-1">
-          {/* Reviewer Avatar */}
-          <div className="relative w-10 h-10 lg:w-11 lg:h-11 rounded-full overflow-hidden border border-white/30 flex-shrink-0">
-            <Image
-              src={author.avatarSrc}
-              alt={author.name}
-              fill
-              className="object-cover object-top"
-              sizes="44px"
-            />
+        <div className="flex items-center gap-3 mt-3 px-1">
+          {/* Reviewer Initials Avatar */}
+          <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-zinc-800 to-zinc-700 border border-white/20 flex items-center justify-center flex-shrink-0 shadow-md">
+            <span className="text-xs font-bold text-white tracking-wider">{author.initials}</span>
           </div>
 
-          {/* Reviewer Name and Rating */}
+          {/* Author Name and Letterboxd-style Stars */}
           <div className="flex flex-col justify-center">
-            <span className="text-white font-medium text-lg lg:text-xl tracking-tight leading-tight">
+            <span className="text-white font-medium text-base lg:text-lg tracking-tight leading-tight">
               {author.name}
             </span>
-            {/* Star Rating (5-star scale) */}
             <div
               className="flex items-center gap-1 mt-0.5"
               aria-label={`Classificação: ${author.rating} de 5 estrelas`}
@@ -53,7 +46,7 @@ export function DishCard({ dish }: DishCardProps) {
                   key={starIndex}
                   className={`w-3.5 h-3.5 ${
                     starIndex <= author.rating
-                      ? "text-zinc-200 fill-zinc-200"
+                      ? "text-[#00E054] fill-[#00E054]"
                       : "text-zinc-600 fill-zinc-600/30"
                   }`}
                 />

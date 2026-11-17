@@ -1,0 +1,131 @@
+"use client";
+
+import {
+  Flame,
+  Fish,
+  Pizza,
+  Soup,
+  UtensilsCrossed,
+  Eye,
+  Heart,
+  Bookmark,
+  Star,
+} from "lucide-react";
+import type { DishCategory } from "@/types/homepage";
+
+interface DishPosterProps {
+  name: string;
+  restaurant: string;
+  city: string;
+  category: DishCategory;
+  gradient?: string;
+  accentColor?: string;
+  rating?: number;
+  showActionsOnHover?: boolean;
+  className?: string;
+}
+
+function getCategoryIcon(category: DishCategory) {
+  switch (category) {
+    case "francesinha":
+      return <Flame className="w-10 h-10 text-orange-400" />;
+    case "sushi":
+      return <Fish className="w-10 h-10 text-teal-400" />;
+    case "pizza":
+      return <Pizza className="w-10 h-10 text-amber-400" />;
+    case "tradicional":
+      return <Soup className="w-10 h-10 text-red-400" />;
+    default:
+      return <UtensilsCrossed className="w-10 h-10 text-zinc-300" />;
+  }
+}
+
+export function DishPoster({
+  name,
+  restaurant,
+  city,
+  category,
+  gradient = "from-[#2A313A] via-[#1B2127] to-[#11161B]",
+  accentColor = "#FF6B4A",
+  rating,
+  showActionsOnHover = true,
+  className = "",
+}: DishPosterProps) {
+  return (
+    <div
+      className={`relative w-full aspect-[2/3] rounded-[18px] lg:rounded-[20px] overflow-hidden bg-gradient-to-b ${gradient} border border-white/10 group-hover:border-white/30 group-hover:shadow-[0_8px_30px_rgb(0,0,0,0.5)] transition-all duration-300 flex flex-col justify-between p-5 select-none ${className}`}
+      style={{
+        boxShadow: "inset 0 1px 1px 0 rgba(255, 255, 255, 0.08)",
+      }}
+    >
+      {/* Top Bar: Category pill & optional average rating */}
+      <div className="flex items-center justify-between z-10">
+        <span className="text-[11px] font-semibold tracking-wider uppercase px-2.5 py-1 rounded-md bg-black/40 border border-white/10 text-zinc-300 backdrop-blur-sm">
+          {category}
+        </span>
+        {rating && (
+          <div className="flex items-center gap-1 bg-black/50 px-2 py-0.5 rounded-md border border-white/10 backdrop-blur-sm">
+            <Star className="w-3.5 h-3.5 text-[#00E054] fill-[#00E054]" />
+            <span className="text-xs font-semibold text-white">{rating.toFixed(1)}</span>
+          </div>
+        )}
+      </div>
+
+      {/* Central Visual Food Icon */}
+      <div className="flex flex-col items-center justify-center my-auto py-6 z-10">
+        <div className="w-20 h-20 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center backdrop-blur-md shadow-inner transition-transform duration-300 group-hover:scale-110">
+          {getCategoryIcon(category)}
+        </div>
+      </div>
+
+      {/* Bottom Poster Info: Title & Restaurant */}
+      <div className="z-10 flex flex-col">
+        <h4 className="text-lg lg:text-xl font-bold text-white tracking-tight line-clamp-2 leading-snug group-hover:text-[#FF6B4A] transition-colors">
+          {name}
+        </h4>
+        <p className="text-xs lg:text-sm text-zinc-400 font-normal mt-0.5 truncate">
+          {restaurant} &middot; <span className="text-zinc-500">{city}</span>
+        </p>
+      </div>
+
+      {/* Letterboxd Action Overlay (Appears on card hover) */}
+      {showActionsOnHover && (
+        <div className="absolute inset-0 bg-black/60 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col items-center justify-center gap-4 z-20">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              title="Já Provei"
+              aria-label="Já Provei"
+              className="w-10 h-10 rounded-full bg-white/10 hover:bg-[#00E054] hover:text-black text-white flex items-center justify-center transition-colors border border-white/20"
+            >
+              <Eye className="w-5 h-5" />
+            </button>
+            <button
+              type="button"
+              title="Gostei"
+              aria-label="Gostei"
+              className="w-10 h-10 rounded-full bg-white/10 hover:bg-[#FF6B4A] hover:text-white text-white flex items-center justify-center transition-colors border border-white/20"
+            >
+              <Heart className="w-5 h-5" />
+            </button>
+            <button
+              type="button"
+              title="Quero Provar (Watchlist)"
+              aria-label="Quero Provar"
+              className="w-10 h-10 rounded-full bg-white/10 hover:bg-[#40BCF4] hover:text-black text-white flex items-center justify-center transition-colors border border-white/20"
+            >
+              <Bookmark className="w-5 h-5" />
+            </button>
+          </div>
+          <span className="text-xs font-medium text-zinc-300">Letterboxd Actions</span>
+        </div>
+      )}
+
+      {/* Decorative inner film-like accent line */}
+      <div
+        className="absolute bottom-0 left-0 right-0 h-[3px] opacity-75"
+        style={{ backgroundColor: accentColor }}
+      />
+    </div>
+  );
+}
