@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Globe, Link as LinkIcon } from "lucide-react";
 
@@ -5,12 +6,16 @@ export function Footer() {
   return (
     <footer className="w-full bg-[#252525] text-white pt-12 lg:pt-16 pb-8 px-6 lg:px-14 border-t border-white/5">
       <div className="max-w-[1820px] mx-auto flex flex-col justify-between min-h-[220px] lg:min-h-[250px]">
-        {/* Logo Section */}
+        {/* Official Logo Section */}
         <div className="flex items-center">
-          <Link href="/" className="inline-block group" aria-label="LetterFood Início">
-            <span className="font-sans font-bold text-4xl lg:text-5xl tracking-tight text-white transition-opacity group-hover:opacity-90">
-              Letter<span className="text-[#FF6B4A]">Food</span>
-            </span>
+          <Link href="/" className="inline-block group py-2" aria-label="LetterFood Início">
+            <Image
+              src="/brand/logo-letterfood.png"
+              alt="LetterFood"
+              width={260}
+              height={47}
+              className="h-10 lg:h-12 w-auto object-contain transition-opacity group-hover:opacity-90"
+            />
           </Link>
         </div>
 

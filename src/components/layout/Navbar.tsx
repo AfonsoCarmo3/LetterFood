@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Search, ChevronDown } from "lucide-react";
 import type { NavLinkItem } from "@/types/homepage";
@@ -21,21 +22,20 @@ export function Navbar({
 }: NavbarProps) {
   return (
     <header className="w-full bg-[#1D1D1D] h-[100px] lg:h-[125px] flex items-center justify-between px-6 lg:px-14 select-none border-b border-white/10 shadow-md">
-      {/* Brand Logo with Letterboxd-inspired three-tone accents */}
+      {/* Official Brand Logo on Top Left */}
       <Link
         href="/"
-        className="flex items-center gap-3 group cursor-pointer"
+        className="flex items-center group cursor-pointer transition-opacity hover:opacity-90 py-2"
         aria-label="LetterFood Início"
       >
-        {/* Three dots badge (Letterboxd tribute in food palette: Orange / Green / Yellow) */}
-        <div className="flex items-center gap-1">
-          <div className="w-3 h-3 rounded-full bg-[#FF6B4A]" />
-          <div className="w-3 h-3 rounded-full bg-[#00E054]" />
-          <div className="w-3 h-3 rounded-full bg-[#40BCF4]" />
-        </div>
-        <span className="font-sans font-extrabold text-2xl lg:text-3xl tracking-tight text-white transition-opacity group-hover:opacity-90">
-          Letter<span className="text-[#FF6B4A]">Food</span>
-        </span>
+        <Image
+          src="/brand/logo-letterfood.png"
+          alt="LetterFood"
+          width={245}
+          height={44}
+          priority
+          className="h-9 sm:h-11 lg:h-12 w-auto object-contain"
+        />
       </Link>
 
       {/* Navigation & User Profile */}
