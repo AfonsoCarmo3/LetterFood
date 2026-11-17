@@ -19,107 +19,114 @@ A plataforma articula a experiência social do utilizador com dois sistemas empr
 2. **Moloni:** Emissão automatizada e legalmente certificada de documentos fiscais (Faturas-Recibo, Recibos, Guias de Transporte) e controlo operacional de múltiplos armazéns via API REST com OAuth 2.0.
 3. **n8n:** Automação em segundo plano para renovação proativa de tokens e orquestração de webhooks da subscrição Premium.
 
-Para detalhes completos de requisitos e arquitetura, consulta [docs/ANALISE.md](file://docs/ANALISE.md).
+### Documentação de Suporte
+
+- [docs/ANALISE.md](file://docs/ANALISE.md) — Análise completa de requisitos de negócio e enquadramento pedagógico
+- [docs/INTEGRACOES.md](file://docs/INTEGRACOES.md) — Especificação técnica dos endpoints SAP, Moloni e n8n
+- [docs/CONVENCOES.md](file://docs/CONVENCOES.md) — Guia de estilo, boas práticas e regras de código para a equipa
+- [CONTRIBUTING.md](file://CONTRIBUTING.md) — Guia de Git, Conventional Commits e Pull Requests
 
 ---
 
-## 🛠️ Stack Tecnológica
+## 🐳 Como Executar com Docker (Recomendado)
 
-- **Frontend & Aplicação:** [Next.js](https://nextjs.org/) (App Router, Server Actions, Route Handlers) + [React](https://react.dev/)
-- **Linguagem:** [TypeScript](https://www.typescriptlang.org/) (Strict Mode)
-- **Estilos:** [Tailwind CSS](https://tailwindcss.com/)
-- **Validação de Dados:** [Zod](https://zod.dev/) + [React Hook Form](https://react-hook-form.com/)
-- **Cliente HTTP:** [Axios](https://axios-http.com/)
-- **Ícones:** [Lucide React](https://lucide.dev/)
-- **Qualidade de Código:** ESLint, Prettier, Husky, lint-staged, Commitlint
-- **Testes Automatizados:** [Vitest](https://vitest.dev/) + React Testing Library + jsdom
-- **Gestor de Pacotes:** `pnpm` (versão 12.x)
+O projeto está totalmente contentorizado para garantir que qualquer colega da equipa o executa imediatamente, sem necessidade de configurar dependências locais:
 
----
-
-## 🚀 Como Executar o Projeto
-
-### 1. Pré-requisitos
-
-- **Node.js:** Versão 22.x LTS (ver [`.nvmrc`](file://.nvmrc)). Se usares `nvm`, corre:
-  ```bash
-  nvm use
-  ```
-- **pnpm:** Versão 12.x instalada:
-  ```bash
-  npm install -g pnpm
-  ```
-
-### 2. Clonar e Instalar Dependências
+### 1. Clonar e Configurar Ambiente
 
 ```bash
 git clone https://github.com/AfonsoCarmo3/LetterFood.git
 cd LetterFood
-pnpm install
-```
-
-### 3. Configurar Variáveis de Ambiente
-
-Cria o teu ficheiro `.env.local` a partir do modelo de exemplo:
-
-```bash
 cp .env.example .env.local
 ```
 
-> **Nota:** Por defeito, `USE_MOCK_SAP=true` e `USE_MOCK_MOLONI=true` vêm ativados no `.env.local`, permitindo desenvolver e testar toda a aplicação localmente sem depender de conectividade com os servidores externos.
-
-### 4. Iniciar o Servidor de Desenvolvimento
+### 2. Iniciar o Contentor (com Hot Reload)
 
 ```bash
+docker compose up --build
+```
+
+Acede a [http://localhost:3000](http://localhost:3000). Todas as alterações no código refletem-se instantaneamente na aplicação via _hot reload_.
+
+### 3. Parar o Contentor
+
+```bash
+docker compose down
+```
+
+---
+
+## 💻 Como Executar Localmente (Sem Docker)
+
+### Pré-requisitos
+
+- **Node.js:** Versão 22.x LTS (ver [`.nvmrc`](file://.nvmrc)). Executa `nvm use`.
+- **pnpm:** Versão 12.x (`npm install -g pnpm`).
+
+### Passos
+
+```bash
+# 1. Instalar dependências
+pnpm install
+
+# 2. Configurar variáveis de ambiente
+cp .env.example .env.local
+
+# 3. Arrancar servidor de desenvolvimento
 pnpm dev
 ```
 
-Acede a [http://localhost:3000](http://localhost:3000) no teu browser.
+Acede a [http://localhost:3000](http://localhost:3000).
+
+---
+
+## ⚙️ Variáveis de Ambiente (`.env.local`)
+
+Por defeito, o ficheiro [`.env.example`](file://.env.example) vem configurado com:
+
+- `USE_MOCK_SAP=true`
+- `USE_MOCK_MOLONI=true`
+
+Isto permite a qualquer elemento da equipa desenvolver e testar o LetterFood **100% offline**, sem necessitar de acesso imediato à VPN ou servidores da universidade. Quando as credenciais reais forem atribuídas, basta preencher os respetivos campos e desligar o modo mock.
 
 ---
 
 ## 📜 Scripts Disponíveis
 
-| Comando             | Descrição                                                 |
-| ------------------- | --------------------------------------------------------- |
-| `pnpm dev`          | Inicia o servidor local de desenvolvimento em modo rápido |
-| `pnpm build`        | Compila a aplicação para produção                         |
-| `pnpm start`        | Arranca o servidor em modo de produção                    |
-| `pnpm lint`         | Analisa o código com o ESLint                             |
-| `pnpm format`       | Formata todo o código com o Prettier                      |
-| `pnpm format:check` | Verifica se há ficheiros fora das normas de formatação    |
-| `pnpm typecheck`    | Valida todos os tipos TypeScript (`tsc --noEmit`)         |
-| `pnpm test`         | Executa a suite de testes automatizados com o Vitest      |
-| `pnpm test:watch`   | Executa os testes em modo interativo contínuo             |
+| Comando             | Descrição                                              |
+| ------------------- | ------------------------------------------------------ |
+| `pnpm dev`          | Inicia o servidor local Next.js em desenvolvimento     |
+| `pnpm build`        | Compila a aplicação para produção                      |
+| `pnpm start`        | Inicia a aplicação compilada                           |
+| `pnpm lint`         | Analisa a conformidade do código via ESLint            |
+| `pnpm format`       | Formata o código automaticamente com o Prettier        |
+| `pnpm format:check` | Verifica a formatação do código                        |
+| `pnpm typecheck`    | Validação estrita de tipos TypeScript (`tsc --noEmit`) |
+| `pnpm test`         | Executa a suite de testes automatizados com o Vitest   |
+| `pnpm test:watch`   | Executa os testes em modo contínuo                     |
 
 ---
 
 ## 📂 Estrutura de Pastas
 
 ```
-├── .github/              # Configurações do GitHub (CI Actions, PR templates)
+├── .github/              # CI Actions e templates de PR / Issues
 ├── .husky/               # Git hooks automatizados (pre-commit e commit-msg)
-├── Contexto/             # Documentação oficial e enunciados da UC (fonte de verdade)
-├── docs/                 # Documentos formais de análise e arquitetura (ANALISE.md)
-├── public/               # Ativos estáticos públicos (imagens, ícones)
+├── Contexto/             # Documentação e enunciados oficiais da UC
+├── docs/                 # Documentos de análise, integrações e convenções
+├── public/               # Ficheiros estáticos
 ├── src/
-│   ├── app/              # Rotas e páginas (App Router do Next.js)
-│   ├── components/       # Componentes React
-│   │   ├── ui/           # Componentes base reutilizáveis (botões, inputs, cards)
-│   │   ├── layout/       # Componentes de layout (Navbar, Footer, Sidebar)
-│   │   └── features/     # Módulos por funcionalidade (reviews, foodlists, cart)
-│   ├── config/           # Configurações globais e validação de env com Zod
-│   ├── lib/              # Funções utilitárias (cn, helpers de formatação)
-│   ├── services/         # Camada de integração com sistemas externos
-│   │   ├── sap/          # Cliente OData SAP, endpoints e mocks
-│   │   ├── moloni/       # Cliente REST Moloni, endpoints e mocks
-│   │   └── n8n/          # Integração de automação e webhooks
-│   ├── test/             # Configuração e setup de testes (Vitest)
+│   ├── app/              # Rotas e páginas (Next.js App Router)
+│   ├── components/       # Componentes React (ui, layout, features)
+│   ├── config/           # Validação tipada de variáveis de ambiente com Zod
+│   ├── lib/              # Funções utilitárias partilhadas (cn, helpers)
+│   ├── services/         # Clientes e mocks para SAP, Moloni e n8n
+│   ├── test/             # Configurações de testes unitários
 │   └── types/            # Definições centrais de tipos de dados (TypeScript)
-├── .env.example          # Modelo documentado de variáveis de ambiente
-├── .nvmrc                # Versão recomendada do Node.js
-├── package.json          # Metadados e scripts do projeto
-└── vitest.config.mts     # Configuração do Vitest
+├── Dockerfile            # Multi-stage build para Next.js
+├── docker-compose.yml    # Orquestração do contentor de desenvolvimento
+├── .env.example          # Modelo seguro de variáveis de ambiente
+└── package.json          # Dependências e scripts
 ```
 
 ---
