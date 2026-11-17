@@ -1,0 +1,48 @@
+name: LetterFood CI Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    name: Lint, Test & Build Validation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v3
+        with:
+          version: 12.5.1
+
+      - name: Setup Node.js 22 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: "pnpm"
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Copy Mock Environment for Testing
+        run: cp .env.example .env.local
+
+      - name: Verify Formatting (Prettier)
+        run: pnpm format:check
+
+      - name: Run Linter (ESLint)
+        run: pnpm lint
+
+      - name: Run Type Check (TypeScript)
+        run: pnpm typecheck
+
+      - name: Run Automated Test Suite (Vitest)
+        run: pnpm test
+
+      - name: Build Application (Next.js)
+        run: pnpm build
