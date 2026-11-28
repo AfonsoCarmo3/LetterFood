@@ -61,6 +61,21 @@ export const POPULAR_AMIGOS_DISHES: DishItem[] = [
       rating: 5,
     },
   },
+  {
+    id: "dish-amigos-5",
+    name: "Polvo à Lagareiro",
+    restaurant: "O Pescador",
+    city: "Matosinhos",
+    category: "tradicional",
+    gradient: "from-blue-950/80 via-zinc-900 to-black",
+    accentColor: "#38BDF8",
+    rating: 4.8,
+    author: {
+      name: "Afonso",
+      initials: "AC",
+      rating: 5,
+    },
+  },
 ];
 
 export const POPULAR_PORTUGAL_DISHES: DishItem[] = [
@@ -102,6 +117,16 @@ export const POPULAR_PORTUGAL_DISHES: DishItem[] = [
     category: "tradicional",
     gradient: "from-emerald-950/80 via-zinc-900 to-black",
     accentColor: "#10B981",
+    rating: 4.9,
+  },
+  {
+    id: "dish-pt-5",
+    name: "Pastel de Nata Artesanal",
+    restaurant: "Manteigaria",
+    city: "Lisboa",
+    category: "sobremesa",
+    gradient: "from-yellow-950/80 via-zinc-900 to-black",
+    accentColor: "#FBBF24",
     rating: 4.9,
   },
 ];
