@@ -27,12 +27,12 @@ export function HeroBanner({
   };
 
   return (
-    <section className="w-full py-5 lg:py-7">
+    <section className="w-full py-6 lg:py-9">
       <div className="app-container">
         {/* Light Grey Hero Container */}
-        <div className="w-full min-h-[240px] lg:min-h-[290px] bg-[#DAD9D9] rounded-[28px] lg:rounded-[40px] flex flex-col items-center justify-center px-6 py-7 lg:py-9 shadow-lg transition-all">
+        <div className="w-full min-h-[360px] lg:min-h-[440px] bg-[#DAD9D9] rounded-[32px] lg:rounded-[56px] flex flex-col items-center justify-center px-6 sm:px-10 lg:px-16 py-12 lg:py-16 shadow-xl transition-all">
           {/* Welcome Greeting */}
-          <h1 className="text-xl sm:text-2xl lg:text-[27px] lg:leading-[38px] font-medium text-black text-center max-w-[880px] mb-5 lg:mb-7">
+          <h1 className="text-2xl sm:text-3xl lg:text-[34px] lg:leading-[50px] font-medium text-black text-center max-w-[1080px] mb-8 lg:mb-10">
             Bem-vindo de volta, <span className="font-semibold">{userName}</span>. O que lhe
             est&aacute; a apetecer hoje?
           </h1>
@@ -40,12 +40,12 @@ export function HeroBanner({
           {/* Search Pill */}
           <form
             onSubmit={handleSubmit}
-            className="w-full max-w-[820px] min-h-[54px] lg:h-[64px] bg-black rounded-full flex items-center px-4 sm:px-6 lg:px-8 shadow-xl relative"
+            className="w-full max-w-[960px] min-h-[64px] lg:h-[80px] bg-black rounded-full flex items-center px-5 sm:px-8 lg:px-10 shadow-2xl relative"
           >
             {/* Location Input Section with MapPin icon */}
-            <div className="flex-1 flex items-center gap-2 pl-1 sm:pl-2">
+            <div className="flex-1 flex items-center gap-2.5 sm:gap-3 pl-1 sm:pl-2">
               <MapPin
-                className="w-4 h-4 lg:w-5 lg:h-5 text-white/80 flex-shrink-0"
+                className="w-5 h-5 lg:w-6 lg:h-6 text-white/80 flex-shrink-0"
                 aria-hidden="true"
               />
               <input
@@ -54,24 +54,24 @@ export function HeroBanner({
                 onChange={(e) => setLocation(e.target.value)}
                 placeholder="Localização"
                 aria-label="Localização"
-                className="w-full bg-transparent text-white placeholder-zinc-400 font-medium text-sm sm:text-base lg:text-lg focus:outline-none focus:ring-0 select-text"
+                className="w-full bg-transparent text-white placeholder-zinc-400 font-medium text-base sm:text-lg lg:text-xl focus:outline-none focus:ring-0 select-text"
               />
             </div>
 
             {/* White Vertical Separator */}
             <div
-              className="w-[1.5px] h-[28px] lg:h-[34px] bg-white/50 rounded-full mx-2 sm:mx-4 flex-shrink-0"
+              className="w-[1.5px] h-[34px] lg:h-[46px] bg-white/50 rounded-full mx-3 sm:mx-5 flex-shrink-0"
               aria-hidden="true"
             />
 
             {/* Search Icon & Dish Query Section */}
-            <div className="flex-[1.4] flex items-center gap-2.5 sm:gap-3 pl-1 sm:pl-2">
+            <div className="flex-[1.4] flex items-center gap-3 sm:gap-4 pl-1 sm:pl-2">
               <button
                 type="submit"
                 aria-label="Submeter pesquisa"
                 className="text-white hover:text-[#FF6B4A] transition-colors p-1 cursor-pointer flex-shrink-0"
               >
-                <Search className="w-4 h-4 lg:w-5 lg:h-5 stroke-[2.2]" />
+                <Search className="w-5 h-5 lg:w-6 lg:h-6 stroke-[2.2]" />
               </button>
               <input
                 type="text"
@@ -79,7 +79,7 @@ export function HeroBanner({
                 onChange={(e) => setDish(e.target.value)}
                 placeholder="Pesquisar prato..."
                 aria-label="Pesquisar prato"
-                className="w-full bg-transparent text-white placeholder-zinc-400 font-medium text-sm sm:text-base lg:text-lg focus:outline-none focus:ring-0 select-text"
+                className="w-full bg-transparent text-white placeholder-zinc-400 font-medium text-base sm:text-lg lg:text-xl focus:outline-none focus:ring-0 select-text"
               />
             </div>
           </form>

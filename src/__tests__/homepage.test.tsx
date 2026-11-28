@@ -70,7 +70,7 @@ describe("Homepage - Letterboxd Inspired Layout and Feature Components", () => {
     render(<Footer />);
 
     expect(
-      screen.getByText(/© LetterFood - Universidade do Minho - All rights reserved/i),
+      screen.getByText(/© LetterFood · Universidade do Minho · All rights reserved/i),
     ).toBeInTheDocument();
   });
 

@@ -16,9 +16,9 @@ export function Footer() {
           />
         </Link>
 
-        {/* Exact Copyright Notice */}
+        {/* Exact Copyright Notice with Bullet Separators */}
         <p className="font-[family-name:var(--font-lato)] text-xs sm:text-sm text-[#A6A6A6] tracking-wide text-center sm:text-right">
-          &copy; LetterFood - Universidade do Minho - All rights reserved
+          &copy; LetterFood &middot; Universidade do Minho &middot; All rights reserved
         </p>
       </div>
     </footer>
