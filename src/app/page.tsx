@@ -27,14 +27,14 @@ export default function Home() {
           {/* Section 1: Popular entre amigos */}
           <DishSection
             title="Popular entre amigos"
-            moreHref="#amigos"
+            moreHref="/pratos"
             dishes={POPULAR_AMIGOS_DISHES}
           />
 
           {/* Section 2: Popular em Portugal */}
           <DishSection
             title="Popular em Portugal"
-            moreHref="#portugal"
+            moreHref="/pratos"
             dishes={POPULAR_PORTUGAL_DISHES}
           />
 

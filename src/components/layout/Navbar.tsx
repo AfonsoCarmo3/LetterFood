@@ -11,9 +11,9 @@ interface NavbarProps {
 }
 
 const DEFAULT_NAV_LINKS: NavLinkItem[] = [
-  { label: "PRATOS", href: "#pratos" },
-  { label: "RESTAURANTES", href: "#restaurantes" },
-  { label: "LISTAS", href: "#listas" },
+  { label: "PRATOS", href: "/pratos" },
+  { label: "RESTAURANTES", href: "/restaurantes" },
+  { label: "LISTAS", href: "/listas" },
 ];
 
 export function Navbar({
@@ -55,13 +55,13 @@ export function Navbar({
           </nav>
 
           {/* Search Icon */}
-          <button
-            type="button"
+          <Link
+            href="/pratos"
             aria-label="Pesquisar"
             className="text-zinc-300 hover:text-[#FF6B4A] transition-colors p-1.5 cursor-pointer"
           >
             <Search className="w-5 h-5 lg:w-6 lg:h-6 stroke-[2.2]" />
-          </button>
+          </Link>
 
           {/* Vertical Separator */}
           <div

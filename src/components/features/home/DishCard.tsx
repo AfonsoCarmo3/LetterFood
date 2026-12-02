@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Star } from "lucide-react";
 import { DishPoster } from "@/components/ui/DishPoster";
 import { TiltCard } from "@/components/motion/TiltCard";
@@ -15,17 +16,20 @@ export function DishCard({ dish }: DishCardProps) {
   return (
     <div className="flex flex-col w-full group cursor-pointer">
       {/* Poster Component (Letterboxd Style) */}
-      <TiltCard>
-        <DishPoster
-          name={dish.name}
-          restaurant={dish.restaurant}
-          city={dish.city}
-          category={dish.category}
-          gradient={dish.gradient}
-          accentColor={dish.accentColor}
-          rating={dish.rating}
-        />
-      </TiltCard>
+      <Link href={`/pratos/${dish.id}`} className="block">
+        <TiltCard>
+          <DishPoster
+            dishId={dish.id}
+            name={dish.name}
+            restaurant={dish.restaurant}
+            city={dish.city}
+            category={dish.category}
+            gradient={dish.gradient}
+            accentColor={dish.accentColor}
+            rating={dish.rating}
+          />
+        </TiltCard>
+      </Link>
 
       {/* Reviewer / Friend metadata pill (Popular entre amigos) */}
       {author && (

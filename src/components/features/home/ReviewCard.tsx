@@ -2,6 +2,7 @@
 
 import { Star, Heart } from "lucide-react";
 import { DishPoster } from "@/components/ui/DishPoster";
+import { useLetterFood } from "@/context/LetterFoodContext";
 import type { ReviewItem } from "@/types/homepage";
 
 interface ReviewCardProps {
@@ -10,6 +11,9 @@ interface ReviewCardProps {
 
 export function ReviewCard({ review }: ReviewCardProps) {
   const isImageRight = review.layoutVariant === "image-right";
+  const { likedReviewIds, toggleReviewLike } = useLetterFood();
+  const isLiked = likedReviewIds.includes(review.id);
+  const displayLikes = review.likesCount + (isLiked ? 1 : 0);
 
   return (
     <article
@@ -86,14 +90,19 @@ export function ReviewCard({ review }: ReviewCardProps) {
         </p>
 
         {/* Social / Like Counter (Letterboxd Style) */}
-        <div
-          className={`flex items-center gap-2 text-xs font-semibold text-zinc-400 hover:text-white transition-colors cursor-pointer ${
-            isImageRight ? "lg:justify-end" : "lg:justify-start"
-          }`}
+        <button
+          type="button"
+          onClick={() => toggleReviewLike(review.id)}
+          aria-pressed={isLiked}
+          className={`flex items-center gap-2 text-xs font-semibold transition-colors cursor-pointer ${
+            isLiked ? "text-[#FF6B4A]" : "text-zinc-400 hover:text-white"
+          } ${isImageRight ? "lg:justify-end" : "lg:justify-start"}`}
         >
-          <Heart className="w-4 h-4 text-[#FF6B4A] fill-[#FF6B4A]/20" />
-          <span>{review.likesCount} pessoas gostaram desta review</span>
-        </div>
+          <Heart
+            className={`w-4 h-4 text-[#FF6B4A] ${isLiked ? "fill-[#FF6B4A]" : "fill-[#FF6B4A]/20"}`}
+          />
+          <span>{displayLikes} pessoas gostaram desta review</span>
+        </button>
       </div>
     </article>
   );

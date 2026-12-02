@@ -7,6 +7,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Reveal, StaggerGrid, StaggerItem } from "@/components/motion/Reveal";
 import { MOTION_DURATION, MOTION_EASE } from "@/components/motion/tokens";
 import { getCategoryImage } from "@/data/categoryImages";
+import { useLetterFood } from "@/context/LetterFoodContext";
 import type { CommunityListItem } from "@/types/homepage";
 
 interface CommunityListsSectionProps {
@@ -17,10 +18,11 @@ interface CommunityListsSectionProps {
 
 export function CommunityListsSection({
   title = "Listas da Comunidade",
-  moreHref = "#listas",
+  moreHref = "/listas",
   lists,
 }: CommunityListsSectionProps) {
   const shouldReduceMotion = useReducedMotion();
+  const { likedListIds, toggleListLike } = useLetterFood();
 
   return (
     <section className="w-full py-5 lg:py-8">
@@ -102,10 +104,21 @@ export function CommunityListsSection({
                       <Layers className="w-3.5 h-3.5 text-zinc-400" />
                       {list.dishesCount}
                     </span>
-                    <span className="flex items-center gap-1">
-                      <Heart className="w-3.5 h-3.5 text-[#FF6B4A] fill-[#FF6B4A]/20" />
-                      {list.likesCount}
-                    </span>
+                    <button
+                      type="button"
+                      onClick={() => toggleListLike(list.id)}
+                      aria-pressed={likedListIds.includes(list.id)}
+                      className={`flex items-center gap-1 cursor-pointer transition-colors ${
+                        likedListIds.includes(list.id) ? "text-[#FF6B4A]" : "hover:text-white"
+                      }`}
+                    >
+                      <Heart
+                        className={`w-3.5 h-3.5 text-[#FF6B4A] ${
+                          likedListIds.includes(list.id) ? "fill-[#FF6B4A]" : "fill-[#FF6B4A]/20"
+                        }`}
+                      />
+                      {list.likesCount + (likedListIds.includes(list.id) ? 1 : 0)}
+                    </button>
                   </div>
                 </div>
               </article>

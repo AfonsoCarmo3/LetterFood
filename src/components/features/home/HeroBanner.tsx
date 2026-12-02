@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Search, MapPin } from "lucide-react";
 import { HeroParallax } from "@/components/motion/HeroParallax";
 
@@ -17,6 +18,7 @@ export function HeroBanner({
   defaultDish = "Francesinha",
   onSearch,
 }: HeroBannerProps) {
+  const router = useRouter();
   const [location, setLocation] = useState(defaultLocation);
   const [dish, setDish] = useState(defaultDish);
 
@@ -24,7 +26,12 @@ export function HeroBanner({
     e.preventDefault();
     if (onSearch) {
       onSearch(location, dish);
+      return;
     }
+    const params = new URLSearchParams();
+    if (location.trim()) params.set("city", location.trim());
+    if (dish.trim()) params.set("q", dish.trim());
+    router.push(`/pratos?${params.toString()}`);
   };
 
   return (
