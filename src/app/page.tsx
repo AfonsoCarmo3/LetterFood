@@ -1,3 +1,4 @@
+import { MotionProvider } from "@/components/motion/MotionProvider";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { HeroBanner } from "@/components/features/home/HeroBanner";
@@ -11,35 +12,37 @@ import {
 
 export default function Home() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#2F2E33] text-white">
-      {/* Top Navigation Bar */}
-      <Navbar />
+    <MotionProvider>
+      <div className="min-h-screen flex flex-col bg-[#2F2E33] text-white">
+        {/* Top Navigation Bar */}
+        <Navbar />
 
-      {/* Main Content Area */}
-      <main className="flex-1 flex flex-col pb-16">
-        {/* Hero Section with Search Pill */}
-        <HeroBanner />
+        {/* Main Content Area */}
+        <main className="flex-1 flex flex-col pb-16">
+          {/* Hero Section with Search Pill */}
+          <HeroBanner />
 
-        {/* Section 1: Popular entre amigos */}
-        <DishSection
-          title="Popular entre amigos"
-          moreHref="#amigos"
-          dishes={POPULAR_AMIGOS_DISHES}
-        />
+          {/* Section 1: Popular entre amigos */}
+          <DishSection
+            title="Popular entre amigos"
+            moreHref="#amigos"
+            dishes={POPULAR_AMIGOS_DISHES}
+          />
 
-        {/* Section 2: Popular em Portugal */}
-        <DishSection
-          title="Popular em Portugal"
-          moreHref="#portugal"
-          dishes={POPULAR_PORTUGAL_DISHES}
-        />
+          {/* Section 2: Popular em Portugal */}
+          <DishSection
+            title="Popular em Portugal"
+            moreHref="#portugal"
+            dishes={POPULAR_PORTUGAL_DISHES}
+          />
 
-        {/* Section 3: Últimas Reviews */}
-        <LatestReviewsSection reviews={LATEST_REVIEWS} />
-      </main>
+          {/* Section 3: Últimas Reviews */}
+          <LatestReviewsSection reviews={LATEST_REVIEWS} />
+        </main>
 
-      {/* Page Footer */}
-      <Footer />
-    </div>
+        {/* Page Footer */}
+        <Footer />
+      </div>
+    </MotionProvider>
   );
 }

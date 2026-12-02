@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Search, ChevronDown } from "lucide-react";
+import { ScrollHeader } from "@/components/motion/ScrollHeader";
 import type { NavLinkItem } from "@/types/homepage";
 
 interface NavbarProps {
@@ -21,7 +22,7 @@ export function Navbar({
   userInitials = "JC",
 }: NavbarProps) {
   return (
-    <header className="w-full bg-[#1D1D1D] select-none border-b border-white/10 shadow-md">
+    <ScrollHeader>
       <div className="app-container h-[78px] lg:h-[90px] flex items-center justify-between">
         {/* Official Brand Logo on Top Left */}
         <Link
@@ -81,6 +82,6 @@ export function Navbar({
           </Link>
         </div>
       </div>
-    </header>
+    </ScrollHeader>
   );
 }

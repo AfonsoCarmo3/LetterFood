@@ -2,6 +2,7 @@
 
 import { Star } from "lucide-react";
 import { DishPoster } from "@/components/ui/DishPoster";
+import { TiltCard } from "@/components/motion/TiltCard";
 import type { DishItem } from "@/types/homepage";
 
 interface DishCardProps {
@@ -14,15 +15,17 @@ export function DishCard({ dish }: DishCardProps) {
   return (
     <div className="flex flex-col w-full group cursor-pointer">
       {/* Poster Component (Letterboxd Style) */}
-      <DishPoster
-        name={dish.name}
-        restaurant={dish.restaurant}
-        city={dish.city}
-        category={dish.category}
-        gradient={dish.gradient}
-        accentColor={dish.accentColor}
-        rating={dish.rating}
-      />
+      <TiltCard>
+        <DishPoster
+          name={dish.name}
+          restaurant={dish.restaurant}
+          city={dish.city}
+          category={dish.category}
+          gradient={dish.gradient}
+          accentColor={dish.accentColor}
+          rating={dish.rating}
+        />
+      </TiltCard>
 
       {/* Reviewer / Friend metadata pill (Popular entre amigos) */}
       {author && (

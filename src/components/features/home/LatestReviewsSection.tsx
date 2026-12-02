@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ReviewCard } from "./ReviewCard";
+import { Reveal } from "@/components/motion/Reveal";
 import type { ReviewItem } from "@/types/homepage";
 
 interface LatestReviewsSectionProps {
@@ -17,22 +18,26 @@ export function LatestReviewsSection({
     <section className="w-full py-5 lg:py-8">
       <div className="app-container">
         {/* Section Header */}
-        <div className="flex items-end justify-between pb-3 border-b border-white/15 mb-6">
-          <h2 className="text-xl sm:text-2xl lg:text-[28px] font-medium text-white tracking-normal">
-            {title}
-          </h2>
-          <Link
-            href={moreHref}
-            className="text-sm sm:text-base font-normal text-white/90 hover:text-white underline underline-offset-4 decoration-[#DAD9D9] transition-colors"
-          >
-            Mais
-          </Link>
-        </div>
+        <Reveal>
+          <div className="flex items-end justify-between pb-3 border-b border-white/15 mb-6">
+            <h2 className="text-xl sm:text-2xl lg:text-[28px] font-medium text-white tracking-normal">
+              {title}
+            </h2>
+            <Link
+              href={moreHref}
+              className="text-sm sm:text-base font-normal text-white/90 hover:text-white underline underline-offset-4 decoration-[#DAD9D9] transition-colors"
+            >
+              Mais
+            </Link>
+          </div>
+        </Reveal>
 
         {/* Reviews Stack */}
         <div className="space-y-8 lg:space-y-10">
-          {reviews.map((review) => (
-            <ReviewCard key={review.id} review={review} />
+          {reviews.map((review, index) => (
+            <Reveal key={review.id} delay={index * 0.08}>
+              <ReviewCard review={review} />
+            </Reveal>
           ))}
         </div>
       </div>
