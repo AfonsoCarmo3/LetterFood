@@ -1,4 +1,4 @@
-import type { DishItem, ReviewItem } from "@/types/homepage";
+import type { DishItem, ReviewItem, CommunityListItem } from "@/types/homepage";
 
 export const POPULAR_AMIGOS_DISHES: DishItem[] = [
   {
@@ -163,5 +163,35 @@ export const LATEST_REVIEWS: ReviewItem[] = [
     layoutVariant: "image-right",
     content:
       "Fomos jantar numa sexta e acabámos por optar pelo menu de degustação. O peixe estava fresquíssimo: o salmão derretia na boca e o atum tinha uma cor e uma textura de quem sabe o que faz. O nigiri de dourada com um toque de limão foi a surpresa da noite. Os uramakis de salmão com abacate e cream cheese vieram bem enrolados e com o equilíbrio certo entre ingredientes. O wasabi era a sério (e não aquela pasta verde de tubo), o que agradeci, e o gengibre estava fresco. Pontos a melhorar: o arroz de alguns rolos estava um pouco compacto e morno demais, o que tira ao contraste com o peixe frio. O espaço é pequeno e, com a sala cheia, o ruído sobe bastante. O menu ficou em 24 € por pessoa, o que acho justo para a qualidade. Voltaria? Sim, de preferência a um dia de semana para apanhar o sítio mais calmo.",
+  },
+];
+
+export const COMMUNITY_LISTS: CommunityListItem[] = [
+  {
+    id: "list-francesinhas",
+    title: "As Melhores Francesinhas do Norte",
+    authorName: "Afonso Carmo",
+    authorInitials: "AC",
+    dishesCount: 12,
+    likesCount: 84,
+    categories: ["francesinha", "tradicional", "francesinha"],
+  },
+  {
+    id: "list-sushi",
+    title: "Rota do Sushi em Portugal",
+    authorName: "João Carmo",
+    authorInitials: "JC",
+    dishesCount: 9,
+    likesCount: 61,
+    categories: ["sushi", "tradicional", "sushi"],
+  },
+  {
+    id: "list-classicos",
+    title: "Clássicos de Domingo & Sobremesas",
+    authorName: "Inês Silva",
+    authorInitials: "IS",
+    dishesCount: 15,
+    likesCount: 112,
+    categories: ["pizza", "tradicional", "sobremesa"],
   },
 ];

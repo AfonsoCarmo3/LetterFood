@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import {
   Flame,
   Fish,
@@ -11,6 +12,7 @@ import {
   Bookmark,
   Star,
 } from "lucide-react";
+import { getCategoryImage } from "@/data/categoryImages";
 import type { DishCategory } from "@/types/homepage";
 
 interface DishPosterProps {
@@ -58,6 +60,16 @@ export function DishPoster({
         boxShadow: "inset 0 1px 1px 0 rgba(255, 255, 255, 0.08)",
       }}
     >
+      {/* Category Background Image */}
+      <Image
+        src={getCategoryImage(category)}
+        alt={name}
+        fill
+        className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
+        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
+      />
+      {/* Cinematic Dark Gradient Overlay */}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/45 pointer-events-none" />
       {/* Top Bar: Category pill & optional average rating */}
       <div className="flex items-center justify-between z-10">
         <span className="text-[10px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded bg-black/40 border border-white/10 text-zinc-300 backdrop-blur-sm">

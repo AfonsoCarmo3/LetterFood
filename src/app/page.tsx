@@ -3,10 +3,12 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { HeroBanner } from "@/components/features/home/HeroBanner";
 import { DishSection } from "@/components/features/home/DishSection";
+import { CommunityListsSection } from "@/components/features/home/CommunityListsSection";
 import { LatestReviewsSection } from "@/components/features/home/LatestReviewsSection";
 import {
   POPULAR_AMIGOS_DISHES,
   POPULAR_PORTUGAL_DISHES,
+  COMMUNITY_LISTS,
   LATEST_REVIEWS,
 } from "@/data/homepageData";
 
@@ -36,7 +38,10 @@ export default function Home() {
             dishes={POPULAR_PORTUGAL_DISHES}
           />
 
-          {/* Section 3: Últimas Reviews */}
+          {/* Section 3: Listas da Comunidade (Letterboxd Style) */}
+          <CommunityListsSection lists={COMMUNITY_LISTS} />
+
+          {/* Section 4: Últimas Reviews */}
           <LatestReviewsSection reviews={LATEST_REVIEWS} />
         </main>
 

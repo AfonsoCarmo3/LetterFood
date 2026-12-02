@@ -39,3 +39,13 @@ export interface NavLinkItem {
   label: string;
   href: string;
 }
+
+export interface CommunityListItem {
+  id: string;
+  title: string;
+  authorName: string;
+  authorInitials: string;
+  dishesCount: number;
+  likesCount: number;
+  categories: [DishCategory, DishCategory, DishCategory];
+}

@@ -80,6 +80,7 @@ describe("Homepage - Letterboxd Inspired Layout and Feature Components", () => {
     expect(screen.getByRole("heading", { name: /Bem-vindo de volta/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Popular entre amigos" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Popular em Portugal" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Listas da Comunidade" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Últimas Reviews" })).toBeInTheDocument();
   });
 });
