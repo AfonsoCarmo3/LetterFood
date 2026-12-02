@@ -38,7 +38,7 @@ export function ProfileHeader({
               {/* Inert Edit Profile Button */}
               <button
                 type="button"
-                className="w-[180px] sm:w-[200px] lg:w-[220px] h-[48px] lg:h-[56px] bg-[#D9D9D9] text-black font-medium text-base sm:text-lg lg:text-[22px] rounded-[20px] flex items-center justify-center shadow-md transition-opacity hover:opacity-90 cursor-default select-none"
+                className="w-[150px] sm:w-[165px] lg:w-[180px] h-[40px] lg:h-[44px] bg-[#D9D9D9] text-black font-medium text-sm sm:text-base lg:text-[17px] rounded-[16px] flex items-center justify-center shadow-md transition-opacity hover:opacity-90 cursor-default select-none"
               >
                 Editar Perfil
               </button>
@@ -52,10 +52,10 @@ export function ProfileHeader({
                 key={stat.label}
                 className="flex flex-col items-center text-center min-w-[70px] sm:min-w-[85px] lg:min-w-[100px]"
               >
-                <span className="text-2xl sm:text-3xl lg:text-[40px] lg:leading-[50px] font-medium text-white">
+                <span className="text-xl sm:text-2xl lg:text-[32px] lg:leading-[40px] font-medium text-white">
                   {stat.value}
                 </span>
-                <span className="text-xs sm:text-sm lg:text-[20px] lg:leading-[28px] font-medium text-white/90 mt-1 whitespace-nowrap">
+                <span className="text-xs sm:text-sm lg:text-[18px] lg:leading-[24px] font-medium text-white/90 mt-1 whitespace-nowrap">
                   {stat.label}
                 </span>
               </div>
