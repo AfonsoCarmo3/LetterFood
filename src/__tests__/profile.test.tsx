@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import ProfilePage from "@/app/perfil/page";
 import { ProfileHeader } from "@/components/features/profile/ProfileHeader";
-import { FAVORITE_DISHES, PROFILE_STATS, RECENT_ACTIVITY_DISHES } from "@/data/profileData";
+import { PROFILE_STATS, RECENT_ACTIVITY_DISHES } from "@/data/profileData";
 import { getDishById } from "@/data/catalogData";
 
 describe("Profile Page (/perfil) - Feature & Page Tests", () => {
@@ -57,8 +57,8 @@ describe("Profile Page (/perfil) - Feature & Page Tests", () => {
     ]);
   });
 
-  it("uses catalog dish ids so favorite and activity dishes open their detail page", () => {
-    for (const dish of [...FAVORITE_DISHES, ...RECENT_ACTIVITY_DISHES]) {
+  it("uses catalog dish ids so recent activity dishes open their detail page", () => {
+    for (const dish of RECENT_ACTIVITY_DISHES) {
       expect(getDishById(dish.id)).toBeDefined();
     }
   });

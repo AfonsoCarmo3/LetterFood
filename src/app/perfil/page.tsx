@@ -3,15 +3,11 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { ProfileHeader } from "@/components/features/profile/ProfileHeader";
 import { WantToEatAgainSection } from "@/components/features/profile/WantToEatAgainSection";
+import { FavoritesSection } from "@/components/features/profile/FavoritesSection";
 import { WatchlistSection } from "@/components/features/profile/WatchlistSection";
 import { DishSection } from "@/components/features/home/DishSection";
 import { LatestReviewsSection } from "@/components/features/home/LatestReviewsSection";
-import {
-  FAVORITE_DISHES,
-  RECENT_ACTIVITY_DISHES,
-  PROFILE_REVIEWS,
-  PROFILE_USER,
-} from "@/data/profileData";
+import { RECENT_ACTIVITY_DISHES, PROFILE_REVIEWS, PROFILE_USER } from "@/data/profileData";
 
 export const metadata: Metadata = {
   title: `${PROFILE_USER.name} | Perfil LetterFood`,
@@ -30,11 +26,7 @@ export default function ProfilePage() {
         <ProfileHeader />
 
         {/* Section 1: Comidas Favoritas */}
-        <DishSection
-          title="Comidas Favoritas"
-          moreHref="/perfil/favoritas"
-          dishes={FAVORITE_DISHES}
-        />
+        <FavoritesSection />
 
         {/* Section 2: Dishes saved to try ("Quero provar") */}
         <WatchlistSection />

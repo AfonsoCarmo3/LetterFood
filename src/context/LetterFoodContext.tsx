@@ -19,7 +19,26 @@ export interface ReservationItem {
   notes?: string;
 }
 
+/** Signed-in user (front-end session; replace with the real auth provider later). */
+export interface SessionUser {
+  name: string;
+  email: string;
+  initials: string;
+}
+
+/** Last completed Pro purchase, as returned by the checkout service. */
+export interface SubscriptionRecord {
+  orderId: string;
+  plan: PlanTier;
+  purchasedAt: string;
+  sapBusinessPartnerId?: string;
+  moloniDocumentId?: number;
+  invoicePdfUrl?: string;
+}
+
 interface LetterFoodState {
+  user: SessionUser | null;
+  subscription: SubscriptionRecord | null;
   watchedIds: string[];
   likedIds: string[];
   watchlistIds: string[];
@@ -36,8 +55,11 @@ interface LetterFoodState {
 const STORAGE_KEY = "letterfood_state_v1";
 
 const DEFAULT_STATE: LetterFoodState = {
+  user: null,
+  subscription: null,
   watchedIds: ["dish-amigos-1", "dish-amigos-4"],
-  likedIds: ["dish-amigos-1"],
+  // Liked dishes are the profile's "Comidas Favoritas".
+  likedIds: ["dish-amigos-1", "dish-amigos-2", "dish-amigos-3", "dish-amigos-4"],
   watchlistIds: ["dish-pt-4"],
   wantToEatAgainIds: [],
   likedReviewIds: [],
@@ -61,6 +83,10 @@ interface LetterFoodContextValue extends LetterFoodState {
   setProfileName: (name: string) => void;
   setSelectedPlan: (plan: PlanTier) => void;
   addReservation: (reservation: ReservationItem) => void;
+  cancelReservation: (reservationId: string) => void;
+  signIn: (user: SessionUser) => void;
+  signOut: () => void;
+  completeSubscription: (subscription: SubscriptionRecord) => void;
 }
 
 const LetterFoodContext = createContext<LetterFoodContextValue | null>(null);
@@ -132,6 +158,15 @@ export function LetterFoodProvider({ children }: { children: ReactNode }) {
         ...prev,
         reservations: [reservation, ...prev.reservations],
       })),
+    cancelReservation: (id) =>
+      setState((prev) => ({
+        ...prev,
+        reservations: prev.reservations.filter((r) => r.id !== id),
+      })),
+    signIn: (user) => setState((prev) => ({ ...prev, user, profileName: user.name })),
+    signOut: () => setState((prev) => ({ ...prev, user: null })),
+    completeSubscription: (subscription) =>
+      setState((prev) => ({ ...prev, subscription, selectedPlan: subscription.plan })),
   };
 
   return <LetterFoodContext.Provider value={value}>{children}</LetterFoodContext.Provider>;
@@ -150,6 +185,10 @@ const FALLBACK_CONTEXT: LetterFoodContextValue = {
   setProfileName: () => {},
   setSelectedPlan: () => {},
   addReservation: () => {},
+  cancelReservation: () => {},
+  signIn: () => {},
+  signOut: () => {},
+  completeSubscription: () => {},
 };
 
 export function useLetterFood(): LetterFoodContextValue {

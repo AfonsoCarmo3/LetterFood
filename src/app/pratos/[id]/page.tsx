@@ -153,7 +153,7 @@ function DishDetailContent() {
                     }`}
                   >
                     <Heart className={`w-4 h-4 ${isLiked ? "fill-white" : ""}`} />
-                    {isLiked ? "Gostei" : "Gostar"}
+                    {isLiked ? "Nos favoritos" : "Adicionar aos favoritos"}
                   </button>
 
                   <button

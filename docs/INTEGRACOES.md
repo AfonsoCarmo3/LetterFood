@@ -125,3 +125,22 @@ O **n8n** é utilizado como middleware de automação assíncrona:
 
 ### 4.2 Fallback Local
 Se o servidor n8n local (`http://localhost:5678`) não estiver a correr, a camada de aplicação Next.js executa a renovação e validação localmente de forma transparente, garantindo que o LetterFood nunca fica bloqueado.
+
+## 5. Compra do LetterFood Pro (Frontend → SAP + Moloni)
+
+O frontend (`/planos` → `CheckoutModal`) já recolhe os dados de faturação, valida NIF e código postal e chama `checkoutService.purchaseSubscription()` (`src/services/checkout`).
+
+- **Modo simulação (por omissão):** `NEXT_PUBLIC_USE_MOCK_CHECKOUT=true`. O browser executa os passos contra os mocks existentes de SAP e Moloni.
+- **Modo real:** `NEXT_PUBLIC_USE_MOCK_CHECKOUT=false`. O browser faz `POST /api/checkout/subscription` com um `CheckoutRequest` e espera um `CheckoutResult` (ver `src/services/checkout/types.ts`). As credenciais SAP/Moloni ficam só no servidor.
+
+O route handler a implementar no backend deve, por esta ordem:
+
+1. `sapService.getCustomerByVat(nif)` ou `sapService.createCustomer(buildSapBusinessPartnerPayload(customer))`
+2. `moloniService.getCustomerByVat(nif)` ou `moloniService.createCustomer(buildMoloniCustomerPayload(customer))`
+3. `moloniService.createInvoiceReceipt(buildMoloniInvoiceReceiptPayload(request, moloniCustomerId))`
+4. `n8nService.triggerSubscriptionWebhook(orderId, ...)`
+
+Os builders de payload (`src/services/checkout/payloads.ts`) já estão prontos e testados. O servidor só tem de preencher os IDs que dependem da conta Moloni: `company_id`, `document_set_id`, `product_id`, `tax_id` e `payment_method_id`.
+
+A autenticação segue o mesmo padrão (`src/services/auth`, `NEXT_PUBLIC_USE_MOCK_AUTH`): `POST /api/auth/login` e `POST /api/auth/register` devolvem `{ user }`.
+

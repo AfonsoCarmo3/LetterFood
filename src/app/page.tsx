@@ -43,7 +43,7 @@ export default function Home() {
           <CommunityListsSection lists={COMMUNITY_LISTS} />
 
           {/* Section 4: Últimas Reviews */}
-          <LatestReviewsSection reviews={LATEST_REVIEWS} />
+          <LatestReviewsSection reviews={LATEST_REVIEWS} moreHref="/reviews" />
         </main>
 
         {/* Page Footer */}

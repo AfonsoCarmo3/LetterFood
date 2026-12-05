@@ -19,11 +19,10 @@ export const PROFILE_USER = {
 };
 
 /**
- * Profile dishes reference real catalog dishes (same ids as ALL_DISHES) so
- * that clicking a poster opens its /pratos/[id] page instead of "not found".
+ * Recent activity references real catalog dishes (same ids as ALL_DISHES) so
+ * that clicking a poster opens its /pratos/[id] page. Favorites come from the
+ * liked dishes in LetterFoodContext.
  */
-const FAVORITE_DISH_IDS = ["dish-amigos-1", "dish-amigos-2", "dish-amigos-3", "dish-amigos-4"];
-
 /** Recent activity: catalog dish id + the rating Afonso gave it. */
 const RECENT_ACTIVITY: { dishId: string; rating: number }[] = [
   { dishId: "dish-amigos-1", rating: 5 },
@@ -37,12 +36,6 @@ function findCatalogDish(id: string): DishItem {
   if (!dish) throw new Error(`Profile references unknown dish id "${id}"`);
   return dish;
 }
-
-// Favorites are shown without the friend's review badge.
-export const FAVORITE_DISHES: DishItem[] = FAVORITE_DISH_IDS.map((id) => ({
-  ...findCatalogDish(id),
-  author: undefined,
-}));
 
 export const RECENT_ACTIVITY_DISHES: DishItem[] = RECENT_ACTIVITY.map(({ dishId, rating }) => ({
   ...findCatalogDish(dishId),

@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -8,10 +9,11 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { DishSection } from "@/components/features/home/DishSection";
 import { LatestReviewsSection } from "@/components/features/home/LatestReviewsSection";
+import { FavoritesSection } from "@/components/features/profile/FavoritesSection";
 import { WatchlistSection } from "@/components/features/profile/WatchlistSection";
 import { WantToEatAgainSection } from "@/components/features/profile/WantToEatAgainSection";
 import { useLetterFood } from "@/context/LetterFoodContext";
-import { FAVORITE_DISHES, PROFILE_REVIEWS, RECENT_ACTIVITY_DISHES } from "@/data/profileData";
+import { PROFILE_REVIEWS, RECENT_ACTIVITY_DISHES } from "@/data/profileData";
 
 /** Full-page views opened by the "Mais" links on /perfil. */
 function ProfileSectionContent({ section }: { section: string }) {
@@ -19,7 +21,7 @@ function ProfileSectionContent({ section }: { section: string }) {
 
   switch (section) {
     case "favoritas":
-      return <DishSection title="Comidas Favoritas" moreHref={null} dishes={FAVORITE_DISHES} />;
+      return <FavoritesSection moreHref={null} />;
     case "atividade":
       return (
         <DishSection title="Atividade Recente" moreHref={null} dishes={RECENT_ACTIVITY_DISHES} />
@@ -46,7 +48,7 @@ const KNOWN_SECTIONS = [
   "reviews",
 ];
 
-export default function ProfileSectionPage() {
+function ProfileSectionPageContent() {
   const { secao } = useParams<{ secao: string }>();
   const isKnown = KNOWN_SECTIONS.includes(secao);
 
@@ -75,5 +77,14 @@ export default function ProfileSectionPage() {
         <Footer />
       </div>
     </MotionProvider>
+  );
+}
+
+/** useParams() must run inside Suspense when Cache Components are enabled. */
+export default function ProfileSectionPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#2F2E33]" />}>
+      <ProfileSectionPageContent />
+    </Suspense>
   );
 }
