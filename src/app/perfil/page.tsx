@@ -3,6 +3,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { ProfileHeader } from "@/components/features/profile/ProfileHeader";
 import { WantToEatAgainSection } from "@/components/features/profile/WantToEatAgainSection";
+import { WatchlistSection } from "@/components/features/profile/WatchlistSection";
 import { DishSection } from "@/components/features/home/DishSection";
 import { LatestReviewsSection } from "@/components/features/home/LatestReviewsSection";
 import {
@@ -29,20 +30,27 @@ export default function ProfilePage() {
         <ProfileHeader />
 
         {/* Section 1: Comidas Favoritas */}
-        <DishSection title="Comidas Favoritas" moreHref="#favoritas" dishes={FAVORITE_DISHES} />
+        <DishSection
+          title="Comidas Favoritas"
+          moreHref="/perfil/favoritas"
+          dishes={FAVORITE_DISHES}
+        />
 
-        {/* Section 2: Dishes to eat again */}
+        {/* Section 2: Dishes saved to try ("Quero provar") */}
+        <WatchlistSection />
+
+        {/* Section 3: Dishes to eat again */}
         <WantToEatAgainSection />
 
-        {/* Section 3: Atividade Recente */}
+        {/* Section 4: Atividade Recente */}
         <DishSection
           title="Atividade Recente"
-          moreHref="#atividade"
+          moreHref="/perfil/atividade"
           dishes={RECENT_ACTIVITY_DISHES}
         />
 
-        {/* Section 4: Últimas Reviews */}
-        <LatestReviewsSection reviews={PROFILE_REVIEWS} />
+        {/* Section 5: Últimas Reviews */}
+        <LatestReviewsSection reviews={PROFILE_REVIEWS} moreHref="/perfil/reviews" />
       </main>
 
       {/* Page Footer */}

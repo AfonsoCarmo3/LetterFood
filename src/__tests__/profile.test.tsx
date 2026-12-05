@@ -2,7 +2,8 @@ import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import ProfilePage from "@/app/perfil/page";
 import { ProfileHeader } from "@/components/features/profile/ProfileHeader";
-import { PROFILE_STATS } from "@/data/profileData";
+import { FAVORITE_DISHES, PROFILE_STATS, RECENT_ACTIVITY_DISHES } from "@/data/profileData";
+import { getDishById } from "@/data/catalogData";
 
 describe("Profile Page (/perfil) - Feature & Page Tests", () => {
   it("renders ProfileHeader with user name, avatar initials, edit button and stats", () => {
@@ -30,6 +31,7 @@ describe("Profile Page (/perfil) - Feature & Page Tests", () => {
 
     // Profile Sections
     expect(screen.getByRole("heading", { name: "Comidas Favoritas" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Quero provar" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Quero voltar a comer" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Atividade Recente" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Últimas Reviews" })).toBeInTheDocument();
@@ -38,5 +40,26 @@ describe("Profile Page (/perfil) - Feature & Page Tests", () => {
     expect(
       screen.getByText(/© LetterFood · Universidade do Minho · All rights reserved/i),
     ).toBeInTheDocument();
+  });
+
+  it("points every 'Mais' link to a real profile page", () => {
+    render(<ProfilePage />);
+
+    const hrefs = screen
+      .getAllByRole("link", { name: "Mais" })
+      .map((link) => link.getAttribute("href"));
+    expect(hrefs).toEqual([
+      "/perfil/favoritas",
+      "/perfil/quero-provar",
+      "/perfil/quero-voltar-a-comer",
+      "/perfil/atividade",
+      "/perfil/reviews",
+    ]);
+  });
+
+  it("uses catalog dish ids so favorite and activity dishes open their detail page", () => {
+    for (const dish of [...FAVORITE_DISHES, ...RECENT_ACTIVITY_DISHES]) {
+      expect(getDishById(dish.id)).toBeDefined();
+    }
   });
 });

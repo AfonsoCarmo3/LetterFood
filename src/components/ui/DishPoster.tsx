@@ -13,7 +13,6 @@ interface DishPosterProps {
   city: string;
   category: DishCategory;
   gradient?: string;
-  accentColor?: string;
   rating?: number;
   showActionsOnHover?: boolean;
   className?: string;
@@ -26,7 +25,6 @@ export function DishPoster({
   city,
   category,
   gradient = "from-[#2A313A] via-[#1B2127] to-[#11161B]",
-  accentColor = "#FF6B4A",
   rating,
   showActionsOnHover = true,
   className = "",
@@ -155,12 +153,6 @@ export function DishPoster({
           </span>
         </div>
       )}
-
-      {/* Decorative inner film-like accent line */}
-      <div
-        className="absolute bottom-0 left-0 right-0 h-[2.5px] opacity-75"
-        style={{ backgroundColor: accentColor }}
-      />
     </div>
   );
 }

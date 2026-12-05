@@ -101,7 +101,6 @@ function DishDetailContent() {
                   city={dish.city}
                   category={dish.category}
                   gradient={dish.gradient}
-                  accentColor={dish.accentColor}
                   rating={dish.rating}
                   showActionsOnHover={false}
                 />
