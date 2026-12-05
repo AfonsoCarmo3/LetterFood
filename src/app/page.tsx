@@ -29,6 +29,7 @@ export default function Home() {
             title="Popular entre amigos"
             moreHref="/pratos"
             dishes={POPULAR_AMIGOS_DISHES}
+            showAuthorRating={false}
           />
 
           {/* Section 2: Popular em Portugal */}

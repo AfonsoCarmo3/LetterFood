@@ -1,17 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import {
-  Flame,
-  Fish,
-  Pizza,
-  Soup,
-  UtensilsCrossed,
-  Eye,
-  Heart,
-  Bookmark,
-  Star,
-} from "lucide-react";
+import { Eye, Bookmark, RotateCcw, Star } from "lucide-react";
 import { getCategoryImage } from "@/data/categoryImages";
 import { useLetterFood } from "@/context/LetterFoodContext";
 import type { DishCategory } from "@/types/homepage";
@@ -29,21 +19,6 @@ interface DishPosterProps {
   className?: string;
 }
 
-function getCategoryIcon(category: DishCategory) {
-  switch (category) {
-    case "francesinha":
-      return <Flame className="w-8 h-8 text-orange-400" />;
-    case "sushi":
-      return <Fish className="w-8 h-8 text-teal-400" />;
-    case "pizza":
-      return <Pizza className="w-8 h-8 text-amber-400" />;
-    case "tradicional":
-      return <Soup className="w-8 h-8 text-red-400" />;
-    default:
-      return <UtensilsCrossed className="w-8 h-8 text-zinc-300" />;
-  }
-}
-
 export function DishPoster({
   dishId,
   name,
@@ -56,12 +31,18 @@ export function DishPoster({
   showActionsOnHover = true,
   className = "",
 }: DishPosterProps) {
-  const { watchedIds, likedIds, watchlistIds, toggleWatched, toggleLiked, toggleWatchlist } =
-    useLetterFood();
+  const {
+    watchedIds,
+    watchlistIds,
+    wantToEatAgainIds,
+    toggleWatched,
+    toggleWatchlist,
+    toggleWantToEatAgain,
+  } = useLetterFood();
 
   const isWatched = dishId ? watchedIds.includes(dishId) : false;
-  const isLiked = dishId ? likedIds.includes(dishId) : false;
   const isWatchlisted = dishId ? watchlistIds.includes(dishId) : false;
+  const wantsToEatAgain = dishId ? wantToEatAgainIds.includes(dishId) : false;
 
   return (
     <div
@@ -93,13 +74,6 @@ export function DishPoster({
         )}
       </div>
 
-      {/* Central Visual Food Icon */}
-      <div className="flex flex-col items-center justify-center my-auto py-3 z-10">
-        <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center backdrop-blur-md shadow-inner transition-transform duration-300 group-hover:scale-105">
-          {getCategoryIcon(category)}
-        </div>
-      </div>
-
       {/* Bottom Poster Info: Title & Restaurant */}
       <div className="z-10 flex flex-col">
         <h4 className="text-sm sm:text-base font-bold text-white tracking-tight line-clamp-2 leading-snug group-hover:text-[#FF6B4A] transition-colors">
@@ -114,63 +88,70 @@ export function DishPoster({
       {showActionsOnHover && (
         <div className="absolute inset-0 bg-black/60 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col items-center justify-center gap-3 z-20">
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              title="Já Provei"
-              aria-label="Já Provei"
-              aria-pressed={isWatched}
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                if (dishId) toggleWatched(dishId);
-              }}
-              className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors border cursor-pointer ${
-                isWatched
-                  ? "bg-[#00E054] text-black border-[#00E054]"
-                  : "bg-white/10 hover:bg-[#00E054] hover:text-black text-white border-white/20"
-              }`}
-            >
-              <Eye className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              title="Gostei"
-              aria-label="Gostei"
-              aria-pressed={isLiked}
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                if (dishId) toggleLiked(dishId);
-              }}
-              className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors border cursor-pointer ${
-                isLiked
-                  ? "bg-[#FF6B4A] text-white border-[#FF6B4A]"
-                  : "bg-white/10 hover:bg-[#FF6B4A] hover:text-white text-white border-white/20"
-              }`}
-            >
-              <Heart className={`w-4 h-4 ${isLiked ? "fill-white" : ""}`} />
-            </button>
-            <button
-              type="button"
-              title="Quero Provar (Watchlist)"
-              aria-label="Quero Provar"
-              aria-pressed={isWatchlisted}
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                if (dishId) toggleWatchlist(dishId);
-              }}
-              className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors border cursor-pointer ${
-                isWatchlisted
-                  ? "bg-[#40BCF4] text-black border-[#40BCF4]"
-                  : "bg-white/10 hover:bg-[#40BCF4] hover:text-black text-white border-white/20"
-              }`}
-            >
-              <Bookmark className={`w-4 h-4 ${isWatchlisted ? "fill-black" : ""}`} />
-            </button>
+            {isWatched ? (
+              <>
+                <button
+                  type="button"
+                  title="Já provei"
+                  aria-label="Já provei"
+                  aria-pressed="true"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (dishId) toggleWatched(dishId);
+                  }}
+                  className="w-8 h-8 rounded-full flex items-center justify-center transition-colors border cursor-pointer bg-[#00E054] text-black border-[#00E054]"
+                >
+                  <Eye className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  title="Quero voltar a comer"
+                  aria-label="Quero voltar a comer"
+                  aria-pressed={wantsToEatAgain}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (dishId) toggleWantToEatAgain(dishId);
+                  }}
+                  className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors border cursor-pointer ${
+                    wantsToEatAgain
+                      ? "bg-[#FF6B4A] text-white border-[#FF6B4A]"
+                      : "bg-white/10 hover:bg-[#FF6B4A] hover:text-white text-white border-white/20"
+                  }`}
+                >
+                  <RotateCcw className="w-4 h-4" />
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                title="Quero provar"
+                aria-label="Quero provar"
+                aria-pressed={isWatchlisted}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  if (dishId) toggleWatchlist(dishId);
+                }}
+                className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors border cursor-pointer ${
+                  isWatchlisted
+                    ? "bg-[#40BCF4] text-black border-[#40BCF4]"
+                    : "bg-white/10 hover:bg-[#40BCF4] hover:text-black text-white border-white/20"
+                }`}
+              >
+                <Bookmark className={`w-4 h-4 ${isWatchlisted ? "fill-black" : ""}`} />
+              </button>
+            )}
           </div>
           <span className="text-[10px] font-medium text-zinc-200">
-            {isWatched ? "Provado" : isWatchlisted ? "Na Watchlist" : "Ações Rápidas"}
+            {isWatched
+              ? wantsToEatAgain
+                ? "Quero voltar a comer"
+                : "Já provei"
+              : isWatchlisted
+                ? "Guardado para provar"
+                : "Quero provar"}
           </span>
         </div>
       )}

@@ -1,16 +1,18 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { MapPin, Star, Utensils, UserPlus, Check } from "lucide-react";
+import { MapPin, Star, Utensils, UserPlus, Check, CalendarPlus } from "lucide-react";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Reveal, StaggerGrid, StaggerItem } from "@/components/motion/Reveal";
-import { ALL_RESTAURANTS } from "@/data/catalogData";
+import { ReservationModal } from "@/components/features/restaurants/ReservationModal";
+import { ALL_RESTAURANTS, type RestaurantItem } from "@/data/catalogData";
 import { useLetterFood } from "@/context/LetterFoodContext";
 
 export default function RestaurantesPage() {
   const [selectedCity, setSelectedCity] = useState("all");
+  const [reserveTarget, setReserveTarget] = useState<RestaurantItem | null>(null);
   const { followingRestaurantIds, toggleFollowRestaurant } = useLetterFood();
 
   const cities = useMemo(() => Array.from(new Set(ALL_RESTAURANTS.map((r) => r.city))).sort(), []);
@@ -103,27 +105,38 @@ export default function RestaurantesPage() {
                           <span className="text-zinc-400">{rest.dishesCount} pratos</span>
                         </div>
 
-                        <button
-                          type="button"
-                          onClick={() => toggleFollowRestaurant(rest.id)}
-                          aria-pressed={isFollowing}
-                          className={`px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
-                            isFollowing
-                              ? "bg-[#00E054] text-black"
-                              : "bg-white/10 text-white hover:bg-white/20"
-                          }`}
-                        >
-                          {isFollowing ? (
-                            <>
-                              <Check className="w-3.5 h-3.5" />A seguir
-                            </>
-                          ) : (
-                            <>
-                              <UserPlus className="w-3.5 h-3.5" />
-                              Seguir
-                            </>
-                          )}
-                        </button>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setReserveTarget(rest)}
+                            className="px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 bg-[#FF6B4A] text-white hover:opacity-90 transition-opacity cursor-pointer"
+                          >
+                            <CalendarPlus className="w-3.5 h-3.5" />
+                            Reservar
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => toggleFollowRestaurant(rest.id)}
+                            aria-pressed={isFollowing}
+                            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
+                              isFollowing
+                                ? "bg-[#00E054] text-black"
+                                : "bg-white/10 text-white hover:bg-white/20"
+                            }`}
+                          >
+                            {isFollowing ? (
+                              <>
+                                <Check className="w-3.5 h-3.5" />A seguir
+                              </>
+                            ) : (
+                              <>
+                                <UserPlus className="w-3.5 h-3.5" />
+                                Seguir
+                              </>
+                            )}
+                          </button>
+                        </div>
                       </div>
                     </article>
                   </StaggerItem>
@@ -132,6 +145,7 @@ export default function RestaurantesPage() {
             </StaggerGrid>
           </div>
         </main>
+        <ReservationModal restaurant={reserveTarget} onClose={() => setReserveTarget(null)} />
         <Footer />
       </div>
     </MotionProvider>

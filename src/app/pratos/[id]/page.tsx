@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Eye, Heart, Bookmark, Star, MapPin } from "lucide-react";
@@ -8,6 +8,8 @@ import { MotionProvider } from "@/components/motion/MotionProvider";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { DishPoster } from "@/components/ui/DishPoster";
+import { DishReviewForm } from "@/components/features/dishes/DishReviewForm";
+import type { DishReviewDraft } from "@/components/features/dishes/DishReviewForm";
 import { ReviewCard } from "@/components/features/home/ReviewCard";
 import { getDishById, ALL_REVIEWS } from "@/data/catalogData";
 import { useLetterFood } from "@/context/LetterFoodContext";
@@ -26,10 +28,6 @@ function DishDetailContent() {
     toggleWatchlist,
     addDishReview,
   } = useLetterFood();
-
-  const [reviewTitle, setReviewTitle] = useState("");
-  const [reviewContent, setReviewContent] = useState("");
-  const [reviewRating, setReviewRating] = useState(5);
 
   if (!dish) {
     return (
@@ -62,9 +60,7 @@ function DishDetailContent() {
     ),
   ];
 
-  const handleAddReview = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!reviewTitle.trim() || !reviewContent.trim()) return;
+  const handleAddReview = (draft: DishReviewDraft) => {
     addDishReview(dish.id, {
       id: `custom-${dish.id}-${dishReviews.length + 1}`,
       dishName: dish.name,
@@ -72,17 +68,13 @@ function DishDetailContent() {
       city: dish.city,
       category: dish.category,
       gradient: dish.gradient,
-      title: reviewTitle.trim(),
-      content: reviewContent.trim(),
-      rating: reviewRating,
+      ...draft,
       authorName: profileName,
       authorInitials: profileName.slice(0, 2).toUpperCase(),
       likesCount: 0,
       layoutVariant: "image-left",
     });
-    setReviewTitle("");
-    setReviewContent("");
-    setReviewRating(5);
+    if (!isWatched) toggleWatched(dish.id);
   };
 
   return (
@@ -182,49 +174,12 @@ function DishDetailContent() {
               </div>
             </div>
 
-            {/* Write a Review Form */}
-            <section className="py-8 border-b border-white/15">
-              <h2 className="text-xl font-semibold text-white mb-4">Escrever uma Review</h2>
-              <form
-                onSubmit={handleAddReview}
-                className="bg-[#242328] border border-white/10 rounded-2xl p-5 space-y-4 max-w-3xl"
-              >
-                <div className="flex flex-col sm:flex-row gap-4">
-                  <input
-                    type="text"
-                    value={reviewTitle}
-                    onChange={(e) => setReviewTitle(e.target.value)}
-                    placeholder="Título da tua review..."
-                    className="flex-1 bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#FF6B4A]"
-                  />
-                  <select
-                    value={reviewRating}
-                    onChange={(e) => setReviewRating(Number(e.target.value))}
-                    aria-label="Classificação"
-                    className="bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none cursor-pointer"
-                  >
-                    {[5, 4, 3, 2, 1].map((n) => (
-                      <option key={n} value={n} className="bg-[#1D1D1D]">
-                        {n} {n === 1 ? "estrela" : "estrelas"}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <textarea
-                  rows={3}
-                  value={reviewContent}
-                  onChange={(e) => setReviewContent(e.target.value)}
-                  placeholder="Partilha a tua experiência com este prato..."
-                  className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#FF6B4A]"
-                />
-                <button
-                  type="submit"
-                  className="px-6 py-2.5 rounded-full bg-[#FF6B4A] text-white text-sm font-semibold hover:opacity-90 transition-opacity cursor-pointer"
-                >
-                  Publicar Review
-                </button>
-              </form>
-            </section>
+            <DishReviewForm
+              dish={dish}
+              isLiked={isLiked}
+              onToggleLike={() => toggleLiked(dish.id)}
+              onSubmit={handleAddReview}
+            />
 
             {/* Dish Reviews */}
             <section className="py-8">

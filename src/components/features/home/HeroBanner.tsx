@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search, MapPin } from "lucide-react";
 import { HeroParallax } from "@/components/motion/HeroParallax";
+import { AVAILABLE_CITIES } from "@/data/catalogData";
 
 interface HeroBannerProps {
   userName?: string;
@@ -14,8 +15,8 @@ interface HeroBannerProps {
 
 export function HeroBanner({
   userName = "Afonso",
-  defaultLocation = "Braga",
-  defaultDish = "Francesinha",
+  defaultLocation = "",
+  defaultDish = "",
   onSearch,
 }: HeroBannerProps) {
   const router = useRouter();
@@ -31,7 +32,8 @@ export function HeroBanner({
     const params = new URLSearchParams();
     if (location.trim()) params.set("city", location.trim());
     if (dish.trim()) params.set("q", dish.trim());
-    router.push(`/pratos?${params.toString()}`);
+    const query = params.toString();
+    router.push(query ? `/pratos?${query}` : "/pratos");
   };
 
   return (
@@ -62,9 +64,15 @@ export function HeroBanner({
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
                     placeholder="Localização"
+                    list="letterfood-cities"
                     aria-label="Localização"
                     className="w-full bg-transparent text-white placeholder-zinc-400 font-medium text-base sm:text-lg lg:text-xl focus:outline-none focus:ring-0 select-text"
                   />
+                  <datalist id="letterfood-cities">
+                    {AVAILABLE_CITIES.map((city) => (
+                      <option key={city} value={city} />
+                    ))}
+                  </datalist>
                 </div>
 
                 {/* White Vertical Separator */}

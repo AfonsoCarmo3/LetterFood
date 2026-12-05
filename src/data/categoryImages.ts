@@ -1,13 +1,13 @@
 import type { DishCategory } from "@/types/homepage";
 
-export const FALLBACK_CATEGORY_IMAGE = "/images/categories/fallback.png";
+export const FALLBACK_CATEGORY_IMAGE = "/images/categories/fallback.jpg";
 
 export const CATEGORY_IMAGES: Partial<Record<DishCategory, string>> = {
-  francesinha: "/images/categories/francesinha.png",
-  sushi: "/images/categories/sushi.png",
-  pizza: "/images/categories/pizza.png",
-  tradicional: "/images/categories/tradicional.png",
-  sobremesa: "/images/categories/sobremesa.png",
+  francesinha: "/images/categories/francesinha.jpg",
+  sushi: "/images/categories/sushi.jpg",
+  pizza: "/images/categories/pizza.jpg",
+  tradicional: "/images/categories/tradicional.jpg",
+  sobremesa: "/images/categories/sobremesa.jpg",
 };
 
 /**

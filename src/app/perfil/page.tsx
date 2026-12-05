@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { ProfileHeader } from "@/components/features/profile/ProfileHeader";
+import { WantToEatAgainSection } from "@/components/features/profile/WantToEatAgainSection";
 import { DishSection } from "@/components/features/home/DishSection";
 import { LatestReviewsSection } from "@/components/features/home/LatestReviewsSection";
 import {
@@ -30,14 +31,17 @@ export default function ProfilePage() {
         {/* Section 1: Comidas Favoritas */}
         <DishSection title="Comidas Favoritas" moreHref="#favoritas" dishes={FAVORITE_DISHES} />
 
-        {/* Section 2: Atividade Recente */}
+        {/* Section 2: Dishes to eat again */}
+        <WantToEatAgainSection />
+
+        {/* Section 3: Atividade Recente */}
         <DishSection
           title="Atividade Recente"
           moreHref="#atividade"
           dishes={RECENT_ACTIVITY_DISHES}
         />
 
-        {/* Section 3: Últimas Reviews */}
+        {/* Section 4: Últimas Reviews */}
         <LatestReviewsSection reviews={PROFILE_REVIEWS} />
       </main>
 

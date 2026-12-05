@@ -7,9 +7,17 @@ interface DishSectionProps {
   title: string;
   moreHref?: string;
   dishes: DishItem[];
+  showAuthorRating?: boolean;
+  emptyMessage?: string;
 }
 
-export function DishSection({ title, moreHref = "#", dishes }: DishSectionProps) {
+export function DishSection({
+  title,
+  moreHref = "#",
+  dishes,
+  showAuthorRating = true,
+  emptyMessage,
+}: DishSectionProps) {
   return (
     <section className="w-full py-5 lg:py-7">
       <div className="app-container">
@@ -29,13 +37,21 @@ export function DishSection({ title, moreHref = "#", dishes }: DishSectionProps)
         </Reveal>
 
         {/* 5-Column Responsive Grid on Desktop */}
-        <StaggerGrid className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4 lg:gap-4.5">
-          {dishes.map((dish) => (
-            <StaggerItem key={dish.id}>
-              <DishCard dish={dish} />
-            </StaggerItem>
-          ))}
-        </StaggerGrid>
+        {dishes.length > 0 ? (
+          <StaggerGrid className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4 lg:gap-4.5">
+            {dishes.map((dish) => (
+              <StaggerItem key={dish.id}>
+                <DishCard dish={dish} showAuthorRating={showAuthorRating} />
+              </StaggerItem>
+            ))}
+          </StaggerGrid>
+        ) : (
+          emptyMessage && (
+            <p role="status" className="py-8 text-sm text-zinc-400">
+              {emptyMessage}
+            </p>
+          )
+        )}
       </div>
     </section>
   );

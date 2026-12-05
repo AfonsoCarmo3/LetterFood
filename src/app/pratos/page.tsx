@@ -26,7 +26,11 @@ function DishesCatalogContent() {
   const initialCity = searchParams.get("city") ?? "all";
 
   const [query, setQuery] = useState(initialQuery);
-  const [city, setCity] = useState(AVAILABLE_CITIES.includes(initialCity) ? initialCity : "all");
+  const selectedInitialCity =
+    AVAILABLE_CITIES.find(
+      (availableCity) => availableCity.toLowerCase() === initialCity.trim().toLowerCase(),
+    ) ?? "all";
+  const [city, setCity] = useState(selectedInitialCity);
   const [category, setCategory] = useState<"all" | DishCategory>("all");
   const [sortBy, setSortBy] = useState<"rating" | "name">("rating");
 
@@ -36,10 +40,7 @@ function DishesCatalogContent() {
       const matchesCity = city === "all" || dish.city.toLowerCase() === city.toLowerCase();
       const q = query.trim().toLowerCase();
       const matchesQuery =
-        !q ||
-        dish.name.toLowerCase().includes(q) ||
-        dish.restaurant.toLowerCase().includes(q) ||
-        dish.city.toLowerCase().includes(q);
+        !q || dish.name.toLowerCase().includes(q) || dish.restaurant.toLowerCase().includes(q);
       return matchesCategory && matchesCity && matchesQuery;
     }).sort((a, b) => {
       if (sortBy === "rating") {

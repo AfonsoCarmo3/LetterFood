@@ -8,9 +8,10 @@ import type { DishItem } from "@/types/homepage";
 
 interface DishCardProps {
   dish: DishItem;
+  showAuthorRating?: boolean;
 }
 
-export function DishCard({ dish }: DishCardProps) {
+export function DishCard({ dish, showAuthorRating = true }: DishCardProps) {
   const author = dish.author;
 
   return (
@@ -46,21 +47,23 @@ export function DishCard({ dish }: DishCardProps) {
             <span className="text-white font-medium text-xs sm:text-sm tracking-tight leading-tight truncate">
               {author.name}
             </span>
-            <div
-              className="flex items-center gap-0.5 mt-0.5"
-              aria-label={`Classificação: ${author.rating} de 5 estrelas`}
-            >
-              {[1, 2, 3, 4, 5].map((starIndex) => (
-                <Star
-                  key={starIndex}
-                  className={`w-3 h-3 ${
-                    starIndex <= author.rating
-                      ? "text-[#00E054] fill-[#00E054]"
-                      : "text-zinc-600 fill-zinc-600/30"
-                  }`}
-                />
-              ))}
-            </div>
+            {showAuthorRating && (
+              <div
+                className="flex items-center gap-0.5 mt-0.5"
+                aria-label={`Classificação: ${author.rating} de 5 estrelas`}
+              >
+                {[1, 2, 3, 4, 5].map((starIndex) => (
+                  <Star
+                    key={starIndex}
+                    className={`w-3 h-3 ${
+                      starIndex <= author.rating
+                        ? "text-[#00E054] fill-[#00E054]"
+                        : "text-zinc-600 fill-zinc-600/30"
+                    }`}
+                  />
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}

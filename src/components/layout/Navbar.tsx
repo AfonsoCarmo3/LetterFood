@@ -14,6 +14,7 @@ const DEFAULT_NAV_LINKS: NavLinkItem[] = [
   { label: "PRATOS", href: "/pratos" },
   { label: "RESTAURANTES", href: "/restaurantes" },
   { label: "LISTAS", href: "/listas" },
+  { label: "PLANOS", href: "/planos" },
 ];
 
 export function Navbar({

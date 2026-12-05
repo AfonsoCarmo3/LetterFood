@@ -30,6 +30,7 @@ describe("Profile Page (/perfil) - Feature & Page Tests", () => {
 
     // Profile Sections
     expect(screen.getByRole("heading", { name: "Comidas Favoritas" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Quero voltar a comer" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Atividade Recente" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Últimas Reviews" })).toBeInTheDocument();
 

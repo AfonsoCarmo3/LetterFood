@@ -33,6 +33,9 @@ export interface ReviewItem {
   authorInitials: string;
   likesCount: number;
   layoutVariant: "image-left" | "image-right";
+  reviewedAt?: string;
+  wasRepeat?: boolean;
+  tags?: string[];
 }
 
 export interface NavLinkItem {
