@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { Search, MapPin } from "lucide-react";
 import { HeroParallax } from "@/components/motion/HeroParallax";
 import { AVAILABLE_CITIES } from "@/data/catalogData";
+import { useLetterFood } from "@/context/LetterFoodContext";
+import { useIsClient } from "@/hooks/useIsClient";
 
 interface HeroBannerProps {
   userName?: string;
@@ -14,12 +16,16 @@ interface HeroBannerProps {
 }
 
 export function HeroBanner({
-  userName = "Afonso",
+  userName,
   defaultLocation = "",
   defaultDish = "",
   onSearch,
 }: HeroBannerProps) {
   const router = useRouter();
+  const isClient = useIsClient();
+  const { user } = useLetterFood();
+  // Explicit prop first (tests), then the signed-in user once hydrated.
+  const greetingName = userName ?? (isClient ? user?.name : undefined);
   const [location, setLocation] = useState(defaultLocation);
   const [dish, setDish] = useState(defaultDish);
 
@@ -44,8 +50,14 @@ export function HeroBanner({
           <HeroParallax
             heading={
               <h1 className="text-2xl sm:text-3xl lg:text-[34px] lg:leading-[50px] font-medium text-black text-center max-w-[1080px] mb-8 lg:mb-10">
-                Bem-vindo de volta, <span className="font-semibold">{userName}</span>. O que lhe
-                est&aacute; a apetecer hoje?
+                {greetingName ? (
+                  <>
+                    Bem-vindo de volta, <span className="font-semibold">{greetingName}</span>.
+                  </>
+                ) : (
+                  <>Bem-vindo ao LetterFood.</>
+                )}{" "}
+                O que lhe est&aacute; a apetecer hoje?
               </h1>
             }
             searchBar={

@@ -16,6 +16,8 @@ export interface DishItem {
   gradient: string; // Tailwind gradient for poster placeholder
   accentColor: string;
   rating?: number;
+  /** Average price in EUR. */
+  price?: number;
   author?: DishAuthor;
 }
 
@@ -36,6 +38,8 @@ export interface ReviewItem {
   reviewedAt?: string;
   wasRepeat?: boolean;
   tags?: string[];
+  /** Author had LetterFood Pro when publishing (shows the Pro badge). */
+  authorIsPro?: boolean;
 }
 
 export interface NavLinkItem {

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Bookmark, CalendarDays, ChevronDown, Crown, LogIn, LogOut, User } from "lucide-react";
 import { useLetterFood } from "@/context/LetterFoodContext";
 import { useIsClient } from "@/hooks/useIsClient";
+import { useToast } from "@/context/ToastContext";
 
 interface UserMenuProps {
   /** Overrides for static renders (tests, storybook); otherwise the session user is used. */
@@ -21,6 +22,7 @@ export function UserMenu({ userName, userInitials }: UserMenuProps) {
   const isClient = useIsClient();
   const { user, selectedPlan, signOut } = useLetterFood();
   const [open, setOpen] = useState(false);
+  const { showToast } = useToast();
   const containerRef = useRef<HTMLDivElement>(null);
 
   const name = userName ?? user?.name;
@@ -128,6 +130,7 @@ export function UserMenu({ userName, userInitials }: UserMenuProps) {
               onClick={() => {
                 setOpen(false);
                 signOut();
+                showToast("Sessão terminada.", "info");
                 router.push("/");
               }}
             >

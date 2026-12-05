@@ -1,6 +1,6 @@
 "use client";
 
-import { Star, Heart } from "lucide-react";
+import { Star, Heart, Crown } from "lucide-react";
 import { DishPoster } from "@/components/ui/DishPoster";
 import { useLetterFood } from "@/context/LetterFoodContext";
 import type { ReviewItem } from "@/types/homepage";
@@ -60,6 +60,14 @@ export function ReviewCard({ review }: ReviewCardProps) {
             <span className="text-sm font-medium text-zinc-300">
               Review por <strong className="text-white">{review.authorName}</strong>
             </span>
+            {review.authorIsPro && (
+              <span
+                className="flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#FFB800]/15 border border-[#FFB800]/40 text-[#FFB800] text-[10px] font-bold uppercase tracking-wider"
+                title="Membro LetterFood Pro"
+              >
+                <Crown className="w-3 h-3" /> Pro
+              </span>
+            )}
           </div>
 
           <span className="text-zinc-600" aria-hidden="true">

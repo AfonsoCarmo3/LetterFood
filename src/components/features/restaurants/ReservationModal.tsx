@@ -9,6 +9,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useLetterFood, type ReservationItem } from "@/context/LetterFoodContext";
 import type { RestaurantItem } from "@/data/catalogData";
 import { isValidPortugueseNif } from "@/lib/validation";
+import { useToast } from "@/context/ToastContext";
 
 export { isValidPortugueseNif };
 
@@ -50,6 +51,7 @@ interface ReservationModalProps {
 export function ReservationModal({ restaurant, onClose }: ReservationModalProps) {
   const { addReservation, profileName } = useLetterFood();
   const [confirmed, setConfirmed] = useState<ReservationItem | null>(null);
+  const { showToast } = useToast();
 
   const {
     register,
@@ -86,6 +88,7 @@ export function ReservationModal({ restaurant, onClose }: ReservationModalProps)
       notes: data.notes || undefined,
     };
     addReservation(item);
+    showToast(`Reserva em ${restaurant.name} confirmada.`);
     setConfirmed(item);
   };
 

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Calendar, Clock, Users, X } from "lucide-react";
 import { useLetterFood } from "@/context/LetterFoodContext";
 import { useIsClient } from "@/hooks/useIsClient";
+import { useToast } from "@/context/ToastContext";
 
 function formatDate(isoDate: string): string {
   return new Date(`${isoDate}T00:00:00`).toLocaleDateString("pt-PT", {
@@ -17,6 +18,7 @@ function formatDate(isoDate: string): string {
 export function MyReservations() {
   const isClient = useIsClient();
   const { reservations, cancelReservation } = useLetterFood();
+  const { showToast } = useToast();
   if (!isClient) return null;
 
   const sorted = [...reservations].sort((a, b) =>
@@ -60,7 +62,10 @@ export function MyReservations() {
               </div>
               <button
                 type="button"
-                onClick={() => cancelReservation(r.id)}
+                onClick={() => {
+                  cancelReservation(r.id);
+                  showToast(`Reserva em ${r.restaurantName} cancelada.`);
+                }}
                 aria-label={`Cancelar reserva em ${r.restaurantName}`}
                 className="p-1.5 rounded-full text-zinc-400 hover:text-red-300 hover:bg-white/10 cursor-pointer"
               >

@@ -3,7 +3,7 @@
 import { Suspense } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Eye, Heart, Bookmark, Star, MapPin } from "lucide-react";
+import { ArrowLeft, Eye, Heart, Bookmark, Star, MapPin, Euro, Store, PenLine } from "lucide-react";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
@@ -11,7 +11,18 @@ import { DishPoster } from "@/components/ui/DishPoster";
 import { DishReviewForm } from "@/components/features/dishes/DishReviewForm";
 import type { DishReviewDraft } from "@/components/features/dishes/DishReviewForm";
 import { ReviewCard } from "@/components/features/home/ReviewCard";
-import { getDishById, ALL_REVIEWS } from "@/data/catalogData";
+import { DishSection } from "@/components/features/home/DishSection";
+import { AddToListMenu } from "@/components/features/lists/AddToListMenu";
+import {
+  getDishById,
+  getRestaurantForDish,
+  getSimilarDishes,
+  ALL_REVIEWS,
+} from "@/data/catalogData";
+import { useToast } from "@/context/ToastContext";
+import { useAuthGuard, signInHref } from "@/hooks/useAuthGuard";
+import { useProfileIdentity } from "@/hooks/useProfileIdentity";
+import { formatEuro } from "@/services/checkout/pricing";
 import { useLetterFood } from "@/context/LetterFoodContext";
 
 function DishDetailContent() {
@@ -22,12 +33,14 @@ function DishDetailContent() {
     likedIds,
     watchlistIds,
     customReviews,
-    profileName,
     toggleWatched,
     toggleLiked,
     toggleWatchlist,
     addDishReview,
   } = useLetterFood();
+  const { showToast } = useToast();
+  const { user, isReady } = useAuthGuard();
+  const identity = useProfileIdentity();
 
   if (!dish) {
     return (
@@ -69,12 +82,21 @@ function DishDetailContent() {
       category: dish.category,
       gradient: dish.gradient,
       ...draft,
-      authorName: profileName,
-      authorInitials: profileName.slice(0, 2).toUpperCase(),
+      authorName: identity.name,
+      authorInitials: identity.initials,
+      authorIsPro: identity.isPro,
       likesCount: 0,
       layoutVariant: "image-left",
     });
     if (!isWatched) toggleWatched(dish.id);
+    showToast("Review publicada.");
+  };
+
+  const restaurant = getRestaurantForDish(dish);
+  const similarDishes = getSimilarDishes(dish);
+  const toggleWithToast = (toggle: () => void, active: boolean, on: string, off: string) => {
+    toggle();
+    showToast(active ? off : on);
   };
 
   return (
@@ -113,10 +135,32 @@ function DishDetailContent() {
                 <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight">
                   {dish.name}
                 </h1>
-                <p className="flex items-center gap-2 text-zinc-300 text-base sm:text-lg mt-3">
-                  <MapPin className="w-4 h-4 text-[#FF6B4A]" />
-                  {dish.restaurant} &middot; {dish.city}
-                </p>
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-zinc-300 text-base sm:text-lg mt-3">
+                  <span className="flex items-center gap-2">
+                    <Store className="w-4 h-4 text-[#FF6B4A]" />
+                    {restaurant ? (
+                      <Link
+                        href={`/restaurantes/${restaurant.id}`}
+                        className="underline underline-offset-4 decoration-white/30 hover:text-white hover:decoration-[#FF6B4A]"
+                      >
+                        {dish.restaurant}
+                      </Link>
+                    ) : (
+                      dish.restaurant
+                    )}
+                  </span>
+                  <span className="flex items-center gap-2">
+                    <MapPin className="w-4 h-4 text-[#FF6B4A]" />
+                    {dish.city}
+                  </span>
+                  {dish.price !== undefined && (
+                    <span className="flex items-center gap-2">
+                      <Euro className="w-4 h-4 text-[#FF6B4A]" />
+                      {formatEuro(dish.price)}{" "}
+                      <span className="text-sm text-zinc-500">preço médio</span>
+                    </span>
+                  )}
+                </div>
 
                 {dish.rating && (
                   <div className="flex items-center gap-2 mt-4">
@@ -130,7 +174,14 @@ function DishDetailContent() {
                 <div className="flex flex-wrap gap-3 mt-7">
                   <button
                     type="button"
-                    onClick={() => toggleWatched(dish.id)}
+                    onClick={() =>
+                      toggleWithToast(
+                        () => toggleWatched(dish.id),
+                        isWatched,
+                        "Marcado como provado.",
+                        "Removido dos provados.",
+                      )
+                    }
                     aria-pressed={isWatched}
                     className={`px-5 py-2.5 rounded-full text-sm font-semibold flex items-center gap-2 transition-colors cursor-pointer ${
                       isWatched
@@ -144,7 +195,14 @@ function DishDetailContent() {
 
                   <button
                     type="button"
-                    onClick={() => toggleLiked(dish.id)}
+                    onClick={() =>
+                      toggleWithToast(
+                        () => toggleLiked(dish.id),
+                        isLiked,
+                        "Adicionado aos favoritos.",
+                        "Removido dos favoritos.",
+                      )
+                    }
                     aria-pressed={isLiked}
                     className={`px-5 py-2.5 rounded-full text-sm font-semibold flex items-center gap-2 transition-colors cursor-pointer ${
                       isLiked
@@ -158,7 +216,14 @@ function DishDetailContent() {
 
                   <button
                     type="button"
-                    onClick={() => toggleWatchlist(dish.id)}
+                    onClick={() =>
+                      toggleWithToast(
+                        () => toggleWatchlist(dish.id),
+                        isWatchlisted,
+                        "Guardado em “Quero provar”.",
+                        "Removido de “Quero provar”.",
+                      )
+                    }
                     aria-pressed={isWatchlisted}
                     className={`px-5 py-2.5 rounded-full text-sm font-semibold flex items-center gap-2 transition-colors cursor-pointer ${
                       isWatchlisted
@@ -169,16 +234,35 @@ function DishDetailContent() {
                     <Bookmark className={`w-4 h-4 ${isWatchlisted ? "fill-black" : ""}`} />
                     {isWatchlisted ? "Na Watchlist" : "Quero Provar"}
                   </button>
+
+                  <AddToListMenu dishId={dish.id} dishName={dish.name} />
                 </div>
               </div>
             </div>
 
-            <DishReviewForm
-              dish={dish}
-              isLiked={isLiked}
-              onToggleLike={() => toggleLiked(dish.id)}
-              onSubmit={handleAddReview}
-            />
+            {isReady && user ? (
+              <DishReviewForm
+                dish={dish}
+                isLiked={isLiked}
+                onToggleLike={() => toggleLiked(dish.id)}
+                onSubmit={handleAddReview}
+              />
+            ) : (
+              isReady && (
+                <div className="my-8 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl bg-[#242328] border border-white/10 p-6">
+                  <p className="flex items-center gap-2 text-zinc-300">
+                    <PenLine className="w-5 h-5 text-[#FF6B4A]" />
+                    Provaste este prato? Inicia sessão para escrever uma review.
+                  </p>
+                  <Link
+                    href={signInHref(`/pratos/${dish.id}`)}
+                    className="px-5 py-2.5 rounded-full bg-[#FF6B4A] text-white text-sm font-semibold whitespace-nowrap"
+                  >
+                    Iniciar sessão
+                  </Link>
+                </div>
+              )
+            )}
 
             {/* Dish Reviews */}
             <section className="py-8">
@@ -198,6 +282,14 @@ function DishDetailContent() {
               )}
             </section>
           </div>
+
+          {similarDishes.length > 0 && (
+            <DishSection
+              title="Pratos parecidos"
+              moreHref={`/pratos?city=${encodeURIComponent(dish.city)}`}
+              dishes={similarDishes}
+            />
+          )}
         </main>
         <Footer />
       </div>

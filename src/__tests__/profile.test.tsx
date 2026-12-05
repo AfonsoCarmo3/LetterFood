@@ -4,6 +4,7 @@ import ProfilePage from "@/app/perfil/page";
 import { ProfileHeader } from "@/components/features/profile/ProfileHeader";
 import { PROFILE_STATS, RECENT_ACTIVITY_DISHES } from "@/data/profileData";
 import { getDishById } from "@/data/catalogData";
+import { renderWithSession } from "@/test/renderWithSession";
 
 describe("Profile Page (/perfil) - Feature & Page Tests", () => {
   it("renders ProfileHeader with user name, avatar initials, edit button and stats", () => {
@@ -23,7 +24,7 @@ describe("Profile Page (/perfil) - Feature & Page Tests", () => {
   });
 
   it("renders the entire ProfilePage integrated with all sections", () => {
-    render(<ProfilePage />);
+    renderWithSession(<ProfilePage />);
 
     // Header & Profile Header
     expect(screen.getAllByRole("link", { name: /LetterFood Início/i }).length).toBe(2);
@@ -43,7 +44,7 @@ describe("Profile Page (/perfil) - Feature & Page Tests", () => {
   });
 
   it("points every 'Mais' link to a real profile page", () => {
-    render(<ProfilePage />);
+    renderWithSession(<ProfilePage />);
 
     const hrefs = screen
       .getAllByRole("link", { name: "Mais" })
@@ -61,5 +62,21 @@ describe("Profile Page (/perfil) - Feature & Page Tests", () => {
     for (const dish of RECENT_ACTIVITY_DISHES) {
       expect(getDishById(dish.id)).toBeDefined();
     }
+  });
+
+  it("asks visitors to sign in instead of showing the profile", () => {
+    renderWithSession(<ProfilePage />, { signedIn: false });
+    expect(screen.getByText("Esta página é privada.")).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Comidas Favoritas" })).not.toBeInTheDocument();
+  });
+
+  it("locks detailed statistics on the free plan and shows them on Pro", () => {
+    const { unmount } = renderWithSession(<ProfilePage />);
+    expect(screen.getByRole("link", { name: "Desbloquear com o Pro" })).toBeInTheDocument();
+    unmount();
+
+    renderWithSession(<ProfilePage />, { plan: "pro" });
+    expect(screen.queryByRole("link", { name: "Desbloquear com o Pro" })).not.toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Pratos provados por categoria" })).toBeInTheDocument();
   });
 });

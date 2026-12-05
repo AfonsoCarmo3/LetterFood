@@ -10,7 +10,10 @@ import { ReservationModal } from "@/components/features/restaurants/ReservationM
 import { RestaurantCard } from "@/components/features/restaurants/RestaurantCard";
 import { MyReservations } from "@/components/features/restaurants/MyReservations";
 import { ALL_RESTAURANTS, type RestaurantItem } from "@/data/catalogData";
+import { PortugalMap } from "@/components/features/restaurants/PortugalMap";
 import { useLetterFood } from "@/context/LetterFoodContext";
+import { useToast } from "@/context/ToastContext";
+import { useAuthGuard } from "@/hooks/useAuthGuard";
 
 type PriceFilter = "all" | RestaurantItem["priceRange"];
 type SortKey = "rating" | "name" | "dishes";
@@ -38,6 +41,19 @@ export default function RestaurantesPage() {
   const [onlyFollowing, setOnlyFollowing] = useState(false);
   const [reserveTarget, setReserveTarget] = useState<RestaurantItem | null>(null);
   const { followingRestaurantIds, toggleFollowRestaurant } = useLetterFood();
+  const { showToast } = useToast();
+  const { requireAuth } = useAuthGuard();
+
+  const handleFollow = (rest: RestaurantItem) => {
+    if (!requireAuth("Inicia sessão para seguir restaurantes.")) return;
+    const wasFollowing = followingRestaurantIds.includes(rest.id);
+    toggleFollowRestaurant(rest.id);
+    showToast(wasFollowing ? `Deixaste de seguir ${rest.name}.` : `A seguir ${rest.name}.`);
+  };
+
+  const handleReserve = (rest: RestaurantItem) => {
+    if (requireAuth("Inicia sessão para reservar mesa.")) setReserveTarget(rest);
+  };
 
   const filtered = useMemo(() => {
     const q = normalize(query.trim());
@@ -196,33 +212,44 @@ export default function RestaurantesPage() {
               </span>
             </div>
 
-            {filtered.length === 0 ? (
-              <div className="text-center py-16 bg-[#242328] rounded-2xl border border-white/10">
-                <p className="text-zinc-300 text-lg font-medium">
-                  Nenhum restaurante encontrado com estes filtros.
-                </p>
-                <button
-                  type="button"
-                  onClick={resetFilters}
-                  className="mt-4 px-5 py-2 rounded-full bg-[#FF6B4A] text-white text-sm font-medium cursor-pointer"
-                >
-                  Limpar filtros
-                </button>
+            <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-6 items-start">
+              <div className="lg:sticky lg:top-28">
+                <PortugalMap
+                  restaurants={ALL_RESTAURANTS}
+                  selectedCity={selectedCity}
+                  onSelectCity={setSelectedCity}
+                />
               </div>
-            ) : (
-              <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {filtered.map((rest) => (
-                  <StaggerItem key={rest.id}>
-                    <RestaurantCard
-                      restaurant={rest}
-                      isFollowing={followingRestaurantIds.includes(rest.id)}
-                      onToggleFollow={() => toggleFollowRestaurant(rest.id)}
-                      onReserve={() => setReserveTarget(rest)}
-                    />
-                  </StaggerItem>
-                ))}
-              </StaggerGrid>
-            )}
+              <div>
+                {filtered.length === 0 ? (
+                  <div className="text-center py-16 bg-[#242328] rounded-2xl border border-white/10">
+                    <p className="text-zinc-300 text-lg font-medium">
+                      Nenhum restaurante encontrado com estes filtros.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={resetFilters}
+                      className="mt-4 px-5 py-2 rounded-full bg-[#FF6B4A] text-white text-sm font-medium cursor-pointer"
+                    >
+                      Limpar filtros
+                    </button>
+                  </div>
+                ) : (
+                  <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    {filtered.map((rest) => (
+                      <StaggerItem key={rest.id}>
+                        <RestaurantCard
+                          restaurant={rest}
+                          isFollowing={followingRestaurantIds.includes(rest.id)}
+                          onToggleFollow={() => handleFollow(rest)}
+                          onReserve={() => handleReserve(rest)}
+                        />
+                      </StaggerItem>
+                    ))}
+                  </StaggerGrid>
+                )}
+              </div>
+            </div>
           </div>
         </main>
         <ReservationModal restaurant={reserveTarget} onClose={() => setReserveTarget(null)} />

@@ -19,6 +19,8 @@ import {
   type RestaurantItem,
 } from "@/data/catalogData";
 import { useLetterFood } from "@/context/LetterFoodContext";
+import { useToast } from "@/context/ToastContext";
+import { useAuthGuard } from "@/hooks/useAuthGuard";
 
 /** First word of the name, ignoring generic words ("Shari Bar" ~ "Shari Sushi Bar"). */
 function sameRestaurant(a: string, b: string): boolean {
@@ -31,6 +33,8 @@ function RestaurantDetailContent() {
   const restaurant = getRestaurantById(id);
   const { followingRestaurantIds, toggleFollowRestaurant } = useLetterFood();
   const [reserveTarget, setReserveTarget] = useState<RestaurantItem | null>(null);
+  const { showToast } = useToast();
+  const { requireAuth } = useAuthGuard();
 
   if (!restaurant) {
     return (
@@ -55,6 +59,14 @@ function RestaurantDetailContent() {
   const isFollowing = followingRestaurantIds.includes(restaurant.id);
   const dishes = getDishesByRestaurant(restaurant.name);
   const reviews = ALL_REVIEWS.filter((r) => sameRestaurant(r.restaurant, restaurant.name));
+  // OpenStreetMap embed centred on the restaurant, with a marker.
+  const bbox = [
+    restaurant.lng - 0.008,
+    restaurant.lat - 0.005,
+    restaurant.lng + 0.008,
+    restaurant.lat + 0.005,
+  ].join(",");
+  const embedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${restaurant.lat},${restaurant.lng}`;
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
     `${restaurant.name}, ${restaurant.address}`,
   )}`;
@@ -104,14 +116,25 @@ function RestaurantDetailContent() {
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => setReserveTarget(restaurant)}
+                      onClick={() =>
+                        requireAuth("Inicia sessão para reservar mesa.") &&
+                        setReserveTarget(restaurant)
+                      }
                       className="px-5 py-2.5 rounded-full text-sm font-semibold flex items-center gap-2 bg-[#FF6B4A] text-white hover:opacity-90 cursor-pointer"
                     >
                       <CalendarPlus className="w-4 h-4" /> Reservar mesa
                     </button>
                     <button
                       type="button"
-                      onClick={() => toggleFollowRestaurant(restaurant.id)}
+                      onClick={() => {
+                        if (!requireAuth("Inicia sessão para seguir restaurantes.")) return;
+                        toggleFollowRestaurant(restaurant.id);
+                        showToast(
+                          isFollowing
+                            ? `Deixaste de seguir ${restaurant.name}.`
+                            : `A seguir ${restaurant.name}.`,
+                        );
+                      }}
                       aria-pressed={isFollowing}
                       className={`px-5 py-2.5 rounded-full text-sm font-semibold flex items-center gap-2 cursor-pointer transition-colors ${
                         isFollowing
@@ -173,6 +196,15 @@ function RestaurantDetailContent() {
                 <p className="text-zinc-300">{restaurant.hours}</p>
               </div>
             </div>
+          </div>
+
+          <div className="app-container mt-5">
+            <iframe
+              title={`Mapa: ${restaurant.name}`}
+              src={embedUrl}
+              loading="lazy"
+              className="w-full h-[280px] rounded-2xl border border-white/10 bg-[#242328]"
+            />
           </div>
 
           <div className="mt-4">

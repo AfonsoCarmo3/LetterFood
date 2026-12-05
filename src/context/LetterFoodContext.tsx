@@ -36,8 +36,21 @@ export interface SubscriptionRecord {
   invoicePdfUrl?: string;
 }
 
+/** A list created by the user on /listas. */
+export interface UserList {
+  id: string;
+  title: string;
+  description: string;
+  dishIds: string[];
+  createdAt: string;
+}
+
+/** Free plan limit for user lists; Pro is unlimited. */
+export const FREE_LIST_LIMIT = 3;
+
 interface LetterFoodState {
   user: SessionUser | null;
+  myLists: UserList[];
   subscription: SubscriptionRecord | null;
   watchedIds: string[];
   likedIds: string[];
@@ -57,6 +70,7 @@ const STORAGE_KEY = "letterfood_state_v1";
 const DEFAULT_STATE: LetterFoodState = {
   user: null,
   subscription: null,
+  myLists: [],
   watchedIds: ["dish-amigos-1", "dish-amigos-4"],
   // Liked dishes are the profile's "Comidas Favoritas".
   likedIds: ["dish-amigos-1", "dish-amigos-2", "dish-amigos-3", "dish-amigos-4"],
@@ -87,6 +101,9 @@ interface LetterFoodContextValue extends LetterFoodState {
   signIn: (user: SessionUser) => void;
   signOut: () => void;
   completeSubscription: (subscription: SubscriptionRecord) => void;
+  saveList: (list: UserList) => void;
+  deleteList: (listId: string) => void;
+  toggleDishInList: (listId: string, dishId: string) => void;
 }
 
 const LetterFoodContext = createContext<LetterFoodContextValue | null>(null);
@@ -167,6 +184,22 @@ export function LetterFoodProvider({ children }: { children: ReactNode }) {
     signOut: () => setState((prev) => ({ ...prev, user: null })),
     completeSubscription: (subscription) =>
       setState((prev) => ({ ...prev, subscription, selectedPlan: subscription.plan })),
+    saveList: (list) =>
+      setState((prev) => ({
+        ...prev,
+        myLists: prev.myLists.some((l) => l.id === list.id)
+          ? prev.myLists.map((l) => (l.id === list.id ? list : l))
+          : [list, ...prev.myLists],
+      })),
+    deleteList: (listId) =>
+      setState((prev) => ({ ...prev, myLists: prev.myLists.filter((l) => l.id !== listId) })),
+    toggleDishInList: (listId, dishId) =>
+      setState((prev) => ({
+        ...prev,
+        myLists: prev.myLists.map((l) =>
+          l.id === listId ? { ...l, dishIds: toggleInArray(l.dishIds, dishId) } : l,
+        ),
+      })),
   };
 
   return <LetterFoodContext.Provider value={value}>{children}</LetterFoodContext.Provider>;
@@ -189,6 +222,9 @@ const FALLBACK_CONTEXT: LetterFoodContextValue = {
   signIn: () => {},
   signOut: () => {},
   completeSubscription: () => {},
+  saveList: () => {},
+  deleteList: () => {},
+  toggleDishInList: () => {},
 };
 
 export function useLetterFood(): LetterFoodContextValue {

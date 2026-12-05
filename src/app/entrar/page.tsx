@@ -13,6 +13,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Reveal } from "@/components/motion/Reveal";
 import { useLetterFood } from "@/context/LetterFoodContext";
 import { authService, DEMO_ACCOUNT } from "@/services/auth";
+import { useToast } from "@/context/ToastContext";
 
 type Mode = "login" | "register";
 
@@ -270,7 +271,11 @@ function SignInContent() {
     searchParams.get("modo") === "registo" ? "register" : "login",
   );
 
-  const handleDone = () => router.push(next);
+  const { showToast } = useToast();
+  const handleDone = () => {
+    showToast(mode === "login" ? "Sessão iniciada." : "Conta criada. Bem-vindo!");
+    router.push(next);
+  };
 
   return (
     <main className="flex-1 flex items-center justify-center py-12 px-4">
