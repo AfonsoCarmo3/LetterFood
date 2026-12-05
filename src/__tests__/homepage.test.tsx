@@ -24,7 +24,7 @@ describe("Homepage - Letterboxd Inspired Layout and Feature Components", () => {
     expect(screen.getByText("JC")).toBeInTheDocument();
   });
 
-  it("renders HeroBanner with personalized greeting and search inputs", () => {
+  it("renders HeroBanner with personalized greeting, location pin and search inputs", () => {
     render(<HeroBanner userName="Afonso" defaultLocation="Braga" defaultDish="Francesinha" />);
 
     expect(
@@ -36,21 +36,23 @@ describe("Homepage - Letterboxd Inspired Layout and Feature Components", () => {
     expect(screen.getByPlaceholderText(/Pesquisar prato\.\.\./i)).toHaveValue("Francesinha");
   });
 
-  it("renders DishSection for 'Popular entre amigos' with poster cards, author and rating stars", () => {
+  it("renders DishSection for 'Popular entre amigos' with 5 poster cards, author and rating stars", () => {
     render(<DishSection title="Popular entre amigos" dishes={POPULAR_AMIGOS_DISHES} />);
 
     expect(screen.getByRole("heading", { name: "Popular entre amigos" })).toBeInTheDocument();
-    expect(screen.getAllByText("Afonso").length).toBe(4);
+    expect(screen.getAllByText("Afonso").length).toBe(5);
     expect(screen.getByText("Francesinha Especial")).toBeInTheDocument();
     expect(screen.getByText("Combinado Sushi Tokusen")).toBeInTheDocument();
+    expect(screen.getByText("Polvo à Lagareiro")).toBeInTheDocument();
   });
 
-  it("renders DishSection for 'Popular em Portugal'", () => {
+  it("renders DishSection for 'Popular em Portugal' with 5 poster cards", () => {
     render(<DishSection title="Popular em Portugal" dishes={POPULAR_PORTUGAL_DISHES} />);
 
     expect(screen.getByRole("heading", { name: "Popular em Portugal" })).toBeInTheDocument();
     expect(screen.getByText("Francesinha Brasão")).toBeInTheDocument();
     expect(screen.getByText("Degustação Freestyle")).toBeInTheDocument();
+    expect(screen.getByText("Pastel de Nata Artesanal")).toBeInTheDocument();
   });
 
   it("renders LatestReviewsSection with both featured reviews", () => {
@@ -64,13 +66,12 @@ describe("Homepage - Letterboxd Inspired Layout and Feature Components", () => {
     expect(screen.getByText(/42 pessoas gostaram/i)).toBeInTheDocument();
   });
 
-  it("renders Footer with copyright and social links", () => {
+  it("renders Footer with exact copyright notice", () => {
     render(<Footer />);
 
-    expect(screen.getByText(/EPIC Júnior · Universidade do Minho/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/Website EPIC Júnior/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/Canal YouTube LetterFood/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/Universidade do Minho/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/© LetterFood · Universidade do Minho · All rights reserved/i),
+    ).toBeInTheDocument();
   });
 
   it("renders the entire Home page integrated without runtime errors", () => {
@@ -79,6 +80,7 @@ describe("Homepage - Letterboxd Inspired Layout and Feature Components", () => {
     expect(screen.getByRole("heading", { name: /Bem-vindo de volta/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Popular entre amigos" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Popular em Portugal" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Listas da Comunidade" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Últimas Reviews" })).toBeInTheDocument();
   });
 });

@@ -1,57 +1,69 @@
 "use client";
 
+import Link from "next/link";
 import { Star } from "lucide-react";
 import { DishPoster } from "@/components/ui/DishPoster";
+import { TiltCard } from "@/components/motion/TiltCard";
 import type { DishItem } from "@/types/homepage";
 
 interface DishCardProps {
   dish: DishItem;
+  showAuthorRating?: boolean;
 }
 
-export function DishCard({ dish }: DishCardProps) {
+export function DishCard({ dish, showAuthorRating = true }: DishCardProps) {
   const author = dish.author;
 
   return (
-    <div className="flex flex-col w-full max-w-[344px] group cursor-pointer">
+    <div className="flex flex-col w-full group cursor-pointer">
       {/* Poster Component (Letterboxd Style) */}
-      <DishPoster
-        name={dish.name}
-        restaurant={dish.restaurant}
-        city={dish.city}
-        category={dish.category}
-        gradient={dish.gradient}
-        accentColor={dish.accentColor}
-        rating={dish.rating}
-      />
+      <Link href={`/pratos/${dish.id}`} className="block">
+        <TiltCard>
+          <DishPoster
+            dishId={dish.id}
+            name={dish.name}
+            restaurant={dish.restaurant}
+            city={dish.city}
+            category={dish.category}
+            gradient={dish.gradient}
+            accentColor={dish.accentColor}
+            rating={dish.rating}
+          />
+        </TiltCard>
+      </Link>
 
       {/* Reviewer / Friend metadata pill (Popular entre amigos) */}
       {author && (
-        <div className="flex items-center gap-3 mt-3 px-1">
+        <div className="flex items-center gap-2 mt-2 px-0.5">
           {/* Reviewer Initials Avatar */}
-          <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-zinc-800 to-zinc-700 border border-white/20 flex items-center justify-center flex-shrink-0 shadow-md">
-            <span className="text-xs font-bold text-white tracking-wider">{author.initials}</span>
+          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-tr from-zinc-800 to-zinc-700 border border-white/20 flex items-center justify-center flex-shrink-0 shadow-md">
+            <span className="text-[10px] sm:text-xs font-bold text-white tracking-wider">
+              {author.initials}
+            </span>
           </div>
 
           {/* Author Name and Letterboxd-style Stars */}
-          <div className="flex flex-col justify-center">
-            <span className="text-white font-medium text-base lg:text-lg tracking-tight leading-tight">
+          <div className="flex flex-col justify-center min-w-0">
+            <span className="text-white font-medium text-xs sm:text-sm tracking-tight leading-tight truncate">
               {author.name}
             </span>
-            <div
-              className="flex items-center gap-1 mt-0.5"
-              aria-label={`Classificação: ${author.rating} de 5 estrelas`}
-            >
-              {[1, 2, 3, 4, 5].map((starIndex) => (
-                <Star
-                  key={starIndex}
-                  className={`w-3.5 h-3.5 ${
-                    starIndex <= author.rating
-                      ? "text-[#00E054] fill-[#00E054]"
-                      : "text-zinc-600 fill-zinc-600/30"
-                  }`}
-                />
-              ))}
-            </div>
+            {showAuthorRating && (
+              <div
+                className="flex items-center gap-0.5 mt-0.5"
+                aria-label={`Classificação: ${author.rating} de 5 estrelas`}
+              >
+                {[1, 2, 3, 4, 5].map((starIndex) => (
+                  <Star
+                    key={starIndex}
+                    className={`w-3 h-3 ${
+                      starIndex <= author.rating
+                        ? "text-[#00E054] fill-[#00E054]"
+                        : "text-zinc-600 fill-zinc-600/30"
+                    }`}
+                  />
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}

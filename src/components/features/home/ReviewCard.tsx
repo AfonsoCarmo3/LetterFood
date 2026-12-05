@@ -2,6 +2,7 @@
 
 import { Star, Heart } from "lucide-react";
 import { DishPoster } from "@/components/ui/DishPoster";
+import { useLetterFood } from "@/context/LetterFoodContext";
 import type { ReviewItem } from "@/types/homepage";
 
 interface ReviewCardProps {
@@ -10,6 +11,9 @@ interface ReviewCardProps {
 
 export function ReviewCard({ review }: ReviewCardProps) {
   const isImageRight = review.layoutVariant === "image-right";
+  const { likedReviewIds, toggleReviewLike } = useLetterFood();
+  const isLiked = likedReviewIds.includes(review.id);
+  const displayLikes = review.likesCount + (isLiked ? 1 : 0);
 
   return (
     <article
@@ -67,17 +71,29 @@ export function ReviewCard({ review }: ReviewCardProps) {
             className="flex items-center gap-1"
             aria-label={`Classificação: ${review.rating} de 5 estrelas`}
           >
-            {[1, 2, 3, 4, 5].map((starIndex) => (
-              <Star
-                key={starIndex}
-                className={`w-4 h-4 lg:w-4.5 lg:h-4.5 ${
-                  starIndex <= review.rating
-                    ? "text-[#00E054] fill-[#00E054]"
-                    : "text-zinc-600 fill-zinc-600/30"
-                }`}
-              />
-            ))}
+            {[1, 2, 3, 4, 5].map((starIndex) => {
+              const fillPercentage = Math.min(Math.max(review.rating - starIndex + 1, 0), 1) * 100;
+              return (
+                <span key={starIndex} className="relative block h-4 w-4 lg:h-[18px] lg:w-[18px]">
+                  <Star className="absolute inset-0 h-full w-full fill-zinc-600/30 text-zinc-600" />
+                  <span
+                    className="absolute inset-y-0 left-0 overflow-hidden"
+                    style={{ width: `${fillPercentage}%` }}
+                  >
+                    <Star className="h-full w-4 fill-[#00E054] text-[#00E054] lg:w-[18px]" />
+                  </span>
+                </span>
+              );
+            })}
           </div>
+
+          {review.reviewedAt && (
+            <time className="text-xs text-zinc-400" dateTime={review.reviewedAt}>
+              {new Intl.DateTimeFormat("pt-PT", { dateStyle: "medium" }).format(
+                new Date(`${review.reviewedAt}T12:00:00`),
+              )}
+            </time>
+          )}
         </div>
 
         {/* Review Paragraph Text */}
@@ -85,15 +101,38 @@ export function ReviewCard({ review }: ReviewCardProps) {
           {review.content}
         </p>
 
+        {((review.tags?.length ?? 0) > 0 || review.wasRepeat) && (
+          <ul className="mb-4 flex flex-wrap gap-2">
+            {review.wasRepeat && (
+              <li className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs text-zinc-300">
+                Já tinha provado
+              </li>
+            )}
+            {review.tags?.map((tag) => (
+              <li
+                key={tag}
+                className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs text-zinc-300"
+              >
+                {tag}
+              </li>
+            ))}
+          </ul>
+        )}
+
         {/* Social / Like Counter (Letterboxd Style) */}
-        <div
-          className={`flex items-center gap-2 text-xs font-semibold text-zinc-400 hover:text-white transition-colors cursor-pointer ${
-            isImageRight ? "lg:justify-end" : "lg:justify-start"
-          }`}
+        <button
+          type="button"
+          onClick={() => toggleReviewLike(review.id)}
+          aria-pressed={isLiked}
+          className={`flex items-center gap-2 text-xs font-semibold transition-colors cursor-pointer ${
+            isLiked ? "text-[#FF6B4A]" : "text-zinc-400 hover:text-white"
+          } ${isImageRight ? "lg:justify-end" : "lg:justify-start"}`}
         >
-          <Heart className="w-4 h-4 text-[#FF6B4A] fill-[#FF6B4A]/20" />
-          <span>{review.likesCount} pessoas gostaram desta review</span>
-        </div>
+          <Heart
+            className={`w-4 h-4 text-[#FF6B4A] ${isLiked ? "fill-[#FF6B4A]" : "fill-[#FF6B4A]/20"}`}
+          />
+          <span>{displayLikes} pessoas gostaram desta review</span>
+        </button>
       </div>
     </article>
   );

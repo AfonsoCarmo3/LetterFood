@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Poppins, Lato } from "next/font/google";
+import { LetterFoodProvider } from "@/context/LetterFoodContext";
 import "./globals.css";
 
 const poppins = Poppins({
@@ -28,9 +29,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt" className={`${poppins.variable} ${lato.variable} h-full antialiased font-sans`}>
+    <html
+      lang="pt"
+      data-scroll-behavior="smooth"
+      className={`${poppins.variable} ${lato.variable} h-full antialiased font-sans`}
+    >
       <body className="min-h-full flex flex-col bg-[#2F2E33] text-white selection:bg-[#FF6B4A] selection:text-white">
-        {children}
+        <LetterFoodProvider>{children}</LetterFoodProvider>
       </body>
     </html>
   );

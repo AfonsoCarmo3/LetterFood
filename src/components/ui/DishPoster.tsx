@@ -1,19 +1,13 @@
 "use client";
 
-import {
-  Flame,
-  Fish,
-  Pizza,
-  Soup,
-  UtensilsCrossed,
-  Eye,
-  Heart,
-  Bookmark,
-  Star,
-} from "lucide-react";
+import Image from "next/image";
+import { Eye, Bookmark, RotateCcw, Star } from "lucide-react";
+import { getCategoryImage } from "@/data/categoryImages";
+import { useLetterFood } from "@/context/LetterFoodContext";
 import type { DishCategory } from "@/types/homepage";
 
 interface DishPosterProps {
+  dishId?: string;
   name: string;
   restaurant: string;
   city: string;
@@ -25,22 +19,8 @@ interface DishPosterProps {
   className?: string;
 }
 
-function getCategoryIcon(category: DishCategory) {
-  switch (category) {
-    case "francesinha":
-      return <Flame className="w-10 h-10 text-orange-400" />;
-    case "sushi":
-      return <Fish className="w-10 h-10 text-teal-400" />;
-    case "pizza":
-      return <Pizza className="w-10 h-10 text-amber-400" />;
-    case "tradicional":
-      return <Soup className="w-10 h-10 text-red-400" />;
-    default:
-      return <UtensilsCrossed className="w-10 h-10 text-zinc-300" />;
-  }
-}
-
 export function DishPoster({
+  dishId,
   name,
   restaurant,
   city,
@@ -51,79 +31,134 @@ export function DishPoster({
   showActionsOnHover = true,
   className = "",
 }: DishPosterProps) {
+  const {
+    watchedIds,
+    watchlistIds,
+    wantToEatAgainIds,
+    toggleWatched,
+    toggleWatchlist,
+    toggleWantToEatAgain,
+  } = useLetterFood();
+
+  const isWatched = dishId ? watchedIds.includes(dishId) : false;
+  const isWatchlisted = dishId ? watchlistIds.includes(dishId) : false;
+  const wantsToEatAgain = dishId ? wantToEatAgainIds.includes(dishId) : false;
+
   return (
     <div
-      className={`relative w-full aspect-[2/3] rounded-[18px] lg:rounded-[20px] overflow-hidden bg-gradient-to-b ${gradient} border border-white/10 group-hover:border-white/30 group-hover:shadow-[0_8px_30px_rgb(0,0,0,0.5)] transition-all duration-300 flex flex-col justify-between p-5 select-none ${className}`}
+      className={`relative w-full aspect-[2/3] rounded-[16px] lg:rounded-[18px] overflow-hidden bg-gradient-to-b ${gradient} border border-white/10 group-hover:border-white/30 group-hover:shadow-[0_8px_30px_rgb(0,0,0,0.5)] transition-all duration-300 flex flex-col justify-between p-3.5 sm:p-4 select-none ${className}`}
       style={{
         boxShadow: "inset 0 1px 1px 0 rgba(255, 255, 255, 0.08)",
       }}
     >
+      {/* Category Background Image */}
+      <Image
+        src={getCategoryImage(category)}
+        alt={name}
+        fill
+        className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
+        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
+      />
+      {/* Cinematic Dark Gradient Overlay */}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-black/25 pointer-events-none" />
       {/* Top Bar: Category pill & optional average rating */}
       <div className="flex items-center justify-between z-10">
-        <span className="text-[11px] font-semibold tracking-wider uppercase px-2.5 py-1 rounded-md bg-black/40 border border-white/10 text-zinc-300 backdrop-blur-sm">
+        <span className="text-[10px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded bg-black/40 border border-white/10 text-zinc-300 backdrop-blur-sm">
           {category}
         </span>
         {rating && (
-          <div className="flex items-center gap-1 bg-black/50 px-2 py-0.5 rounded-md border border-white/10 backdrop-blur-sm">
-            <Star className="w-3.5 h-3.5 text-[#00E054] fill-[#00E054]" />
-            <span className="text-xs font-semibold text-white">{rating.toFixed(1)}</span>
+          <div className="flex items-center gap-1 bg-black/50 px-1.5 py-0.5 rounded border border-white/10 backdrop-blur-sm">
+            <Star className="w-3 h-3 text-[#00E054] fill-[#00E054]" />
+            <span className="text-[11px] font-semibold text-white">{rating.toFixed(1)}</span>
           </div>
         )}
       </div>
 
-      {/* Central Visual Food Icon */}
-      <div className="flex flex-col items-center justify-center my-auto py-6 z-10">
-        <div className="w-20 h-20 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center backdrop-blur-md shadow-inner transition-transform duration-300 group-hover:scale-110">
-          {getCategoryIcon(category)}
-        </div>
-      </div>
-
       {/* Bottom Poster Info: Title & Restaurant */}
       <div className="z-10 flex flex-col">
-        <h4 className="text-lg lg:text-xl font-bold text-white tracking-tight line-clamp-2 leading-snug group-hover:text-[#FF6B4A] transition-colors">
+        <h4 className="text-sm sm:text-base font-bold text-white tracking-tight line-clamp-2 leading-snug group-hover:text-[#FF6B4A] transition-colors">
           {name}
         </h4>
-        <p className="text-xs lg:text-sm text-zinc-400 font-normal mt-0.5 truncate">
+        <p className="text-[11px] sm:text-xs text-zinc-400 font-normal mt-0.5 truncate">
           {restaurant} &middot; <span className="text-zinc-500">{city}</span>
         </p>
       </div>
 
       {/* Letterboxd Action Overlay (Appears on card hover) */}
       {showActionsOnHover && (
-        <div className="absolute inset-0 bg-black/60 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col items-center justify-center gap-4 z-20">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              title="Já Provei"
-              aria-label="Já Provei"
-              className="w-10 h-10 rounded-full bg-white/10 hover:bg-[#00E054] hover:text-black text-white flex items-center justify-center transition-colors border border-white/20"
-            >
-              <Eye className="w-5 h-5" />
-            </button>
-            <button
-              type="button"
-              title="Gostei"
-              aria-label="Gostei"
-              className="w-10 h-10 rounded-full bg-white/10 hover:bg-[#FF6B4A] hover:text-white text-white flex items-center justify-center transition-colors border border-white/20"
-            >
-              <Heart className="w-5 h-5" />
-            </button>
-            <button
-              type="button"
-              title="Quero Provar (Watchlist)"
-              aria-label="Quero Provar"
-              className="w-10 h-10 rounded-full bg-white/10 hover:bg-[#40BCF4] hover:text-black text-white flex items-center justify-center transition-colors border border-white/20"
-            >
-              <Bookmark className="w-5 h-5" />
-            </button>
+        <div className="absolute inset-0 bg-black/60 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col items-center justify-center gap-3 z-20">
+          <div className="flex items-center gap-2">
+            {isWatched ? (
+              <>
+                <button
+                  type="button"
+                  title="Já provei"
+                  aria-label="Já provei"
+                  aria-pressed="true"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (dishId) toggleWatched(dishId);
+                  }}
+                  className="w-8 h-8 rounded-full flex items-center justify-center transition-colors border cursor-pointer bg-[#00E054] text-black border-[#00E054]"
+                >
+                  <Eye className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  title="Quero voltar a comer"
+                  aria-label="Quero voltar a comer"
+                  aria-pressed={wantsToEatAgain}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (dishId) toggleWantToEatAgain(dishId);
+                  }}
+                  className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors border cursor-pointer ${
+                    wantsToEatAgain
+                      ? "bg-[#FF6B4A] text-white border-[#FF6B4A]"
+                      : "bg-white/10 hover:bg-[#FF6B4A] hover:text-white text-white border-white/20"
+                  }`}
+                >
+                  <RotateCcw className="w-4 h-4" />
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                title="Quero provar"
+                aria-label="Quero provar"
+                aria-pressed={isWatchlisted}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  if (dishId) toggleWatchlist(dishId);
+                }}
+                className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors border cursor-pointer ${
+                  isWatchlisted
+                    ? "bg-[#40BCF4] text-black border-[#40BCF4]"
+                    : "bg-white/10 hover:bg-[#40BCF4] hover:text-black text-white border-white/20"
+                }`}
+              >
+                <Bookmark className={`w-4 h-4 ${isWatchlisted ? "fill-black" : ""}`} />
+              </button>
+            )}
           </div>
-          <span className="text-xs font-medium text-zinc-300">Letterboxd Actions</span>
+          <span className="text-[10px] font-medium text-zinc-200">
+            {isWatched
+              ? wantsToEatAgain
+                ? "Quero voltar a comer"
+                : "Já provei"
+              : isWatchlisted
+                ? "Guardado para provar"
+                : "Quero provar"}
+          </span>
         </div>
       )}
 
       {/* Decorative inner film-like accent line */}
       <div
-        className="absolute bottom-0 left-0 right-0 h-[3px] opacity-75"
+        className="absolute bottom-0 left-0 right-0 h-[2.5px] opacity-75"
         style={{ backgroundColor: accentColor }}
       />
     </div>

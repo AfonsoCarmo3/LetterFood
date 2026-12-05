@@ -33,9 +33,22 @@ export interface ReviewItem {
   authorInitials: string;
   likesCount: number;
   layoutVariant: "image-left" | "image-right";
+  reviewedAt?: string;
+  wasRepeat?: boolean;
+  tags?: string[];
 }
 
 export interface NavLinkItem {
   label: string;
   href: string;
+}
+
+export interface CommunityListItem {
+  id: string;
+  title: string;
+  authorName: string;
+  authorInitials: string;
+  dishesCount: number;
+  likesCount: number;
+  categories: [DishCategory, DishCategory, DishCategory];
 }
