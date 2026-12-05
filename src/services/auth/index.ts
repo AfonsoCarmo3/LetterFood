@@ -7,7 +7,7 @@ import { postJson, wait } from "@/services/http";
  *
  * Mock mode (default) signs in locally so the UI can be used without a backend.
  * Set NEXT_PUBLIC_USE_MOCK_AUTH=false to call the backend instead:
- *   POST /api/auth/login    { email, password }        -> { user: SessionUser }
+ *   POST /api/auth/login    { email, password }        -> { user: SessionUser } (user.plan = "free" | "pro")
  *   POST /api/auth/register { name, email, password }  -> { user: SessionUser }
  */
 export interface IAuthService {
@@ -15,8 +15,18 @@ export interface IAuthService {
   signUp(name: string, email: string, password: string): Promise<SessionUser>;
 }
 
-/** Demo account shown on the sign-in page. */
-export const DEMO_ACCOUNT = { email: "afonso@letterfood.pt", password: "letterfood" };
+/** Demo accounts shown on the sign-in page: one Pro, one on the free plan. */
+export const DEMO_ACCOUNTS = [
+  { email: "afonso@letterfood.pt", password: "letterfood", name: "Afonso", plan: "pro" },
+  { email: "gratuito@letterfood.pt", password: "letterfood", name: "Inês", plan: "free" },
+] as const;
+
+/** Main demo account (LetterFood Pro). */
+export const DEMO_ACCOUNT = DEMO_ACCOUNTS[0];
+
+function findDemoAccount(email: string) {
+  return DEMO_ACCOUNTS.find((account) => account.email === email.trim().toLowerCase());
+}
 
 function nameFromEmail(email: string): string {
   const local = email.split("@")[0] ?? "";
@@ -27,16 +37,23 @@ function nameFromEmail(email: string): string {
 class MockAuthService implements IAuthService {
   async signIn(email: string, password: string): Promise<SessionUser> {
     await wait(500);
-    if (email.toLowerCase() === DEMO_ACCOUNT.email && password !== DEMO_ACCOUNT.password) {
-      throw new Error("Email ou palavra-passe incorretos.");
+    const demo = findDemoAccount(email);
+    if (demo) {
+      if (password !== demo.password) throw new Error("Email ou palavra-passe incorretos.");
+      return {
+        name: demo.name,
+        email: demo.email,
+        initials: getInitials(demo.name),
+        plan: demo.plan,
+      };
     }
-    const name = email.toLowerCase() === DEMO_ACCOUNT.email ? "Afonso" : nameFromEmail(email);
+    const name = nameFromEmail(email);
     return { name, email, initials: getInitials(name) };
   }
 
   async signUp(name: string, email: string): Promise<SessionUser> {
     await wait(600);
-    if (email.toLowerCase() === DEMO_ACCOUNT.email) {
+    if (findDemoAccount(email)) {
       throw new Error("Já existe uma conta com este email.");
     }
     return { name, email, initials: getInitials(name) };

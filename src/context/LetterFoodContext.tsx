@@ -24,6 +24,8 @@ export interface SessionUser {
   name: string;
   email: string;
   initials: string;
+  /** Plan stored on the account; applied on sign-in when present. */
+  plan?: PlanTier;
 }
 
 /** Last completed Pro purchase, as returned by the checkout service. */
@@ -180,8 +182,16 @@ export function LetterFoodProvider({ children }: { children: ReactNode }) {
         ...prev,
         reservations: prev.reservations.filter((r) => r.id !== id),
       })),
-    signIn: (user) => setState((prev) => ({ ...prev, user, profileName: user.name })),
-    signOut: () => setState((prev) => ({ ...prev, user: null })),
+    signIn: (user) =>
+      setState((prev) => ({
+        ...prev,
+        user,
+        profileName: user.name,
+        selectedPlan: user.plan ?? prev.selectedPlan,
+      })),
+    // The plan belongs to the account, so it does not survive signing out.
+    signOut: () =>
+      setState((prev) => ({ ...prev, user: null, selectedPlan: "free", subscription: null })),
     completeSubscription: (subscription) =>
       setState((prev) => ({ ...prev, subscription, selectedPlan: subscription.plan })),
     saveList: (list) =>

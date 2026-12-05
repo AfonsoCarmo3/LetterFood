@@ -12,7 +12,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Reveal } from "@/components/motion/Reveal";
 import { useLetterFood } from "@/context/LetterFoodContext";
-import { authService, DEMO_ACCOUNT } from "@/services/auth";
+import { authService, DEMO_ACCOUNTS } from "@/services/auth";
 import { useToast } from "@/context/ToastContext";
 
 type Mode = "login" | "register";
@@ -135,16 +135,25 @@ function LoginForm({ onDone }: { onDone: () => void }) {
         Iniciar sessão
       </button>
 
-      <button
-        type="button"
-        onClick={() => {
-          setValue("email", DEMO_ACCOUNT.email);
-          setValue("password", DEMO_ACCOUNT.password);
-        }}
-        className="w-full text-xs text-zinc-400 hover:text-white underline underline-offset-4 cursor-pointer"
-      >
-        Usar conta de demonstração ({DEMO_ACCOUNT.email})
-      </button>
+      <div className="rounded-xl border border-white/10 bg-black/20 p-3">
+        <p className="text-xs text-zinc-400 mb-2 text-center">Contas de demonstração</p>
+        <div className="grid grid-cols-2 gap-2">
+          {DEMO_ACCOUNTS.map((account) => (
+            <button
+              key={account.email}
+              type="button"
+              onClick={() => {
+                setValue("email", account.email);
+                setValue("password", account.password);
+              }}
+              className="px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-xs text-zinc-200 cursor-pointer"
+            >
+              {account.plan === "pro" ? "Conta Pro" : "Conta Gratuita"}
+              <span className="block text-[10px] text-zinc-500 truncate">{account.email}</span>
+            </button>
+          ))}
+        </div>
+      </div>
     </form>
   );
 }

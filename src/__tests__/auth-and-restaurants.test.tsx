@@ -5,7 +5,7 @@ import { UserMenu } from "@/components/layout/UserMenu";
 import SignInPage from "@/app/entrar/page";
 import RestaurantesPage from "@/app/restaurantes/page";
 import PlanosPage from "@/app/planos/page";
-import { authService, DEMO_ACCOUNT } from "@/services/auth";
+import { authService, DEMO_ACCOUNT, DEMO_ACCOUNTS } from "@/services/auth";
 
 describe("Sign-in", () => {
   it("shows the 'Iniciar sessão' link when nobody is signed in", () => {
@@ -30,7 +30,12 @@ describe("Sign-in", () => {
   it("rejects a wrong password for the demo account and accepts the right one", async () => {
     await expect(authService.signIn(DEMO_ACCOUNT.email, "errada")).rejects.toThrow();
     const user = await authService.signIn(DEMO_ACCOUNT.email, DEMO_ACCOUNT.password);
-    expect(user).toMatchObject({ name: "Afonso", initials: "A" });
+    expect(user).toMatchObject({ name: "Afonso", initials: "A", plan: "pro" });
+  });
+
+  it("offers a Pro demo account and a free one", async () => {
+    const free = await authService.signIn(DEMO_ACCOUNTS[1].email, DEMO_ACCOUNTS[1].password);
+    expect(free.plan).toBe("free");
   });
 
   it("opens the account menu with a sign-out option for a signed-in user", () => {
@@ -69,5 +74,39 @@ describe("Restaurantes", () => {
       "href",
       "/restaurantes/rest-taberna-belga",
     );
+  });
+});
+
+describe("Plan follows the account", () => {
+  it("activates Pro when the Pro demo account signs in and resets it on sign-out", async () => {
+    window.localStorage.clear();
+    const { useLetterFood } = await import("@/context/LetterFoodContext");
+    function Probe() {
+      const { selectedPlan, signIn, signOut } = useLetterFood();
+      return (
+        <div>
+          <span data-testid="plan">{selectedPlan}</span>
+          <button
+            type="button"
+            onClick={async () => signIn(await authService.signIn(DEMO_ACCOUNT.email, "letterfood"))}
+          >
+            entrar
+          </button>
+          <button type="button" onClick={signOut}>
+            sair
+          </button>
+        </div>
+      );
+    }
+    render(
+      <LetterFoodProvider>
+        <Probe />
+      </LetterFoodProvider>,
+    );
+    expect(screen.getByTestId("plan")).toHaveTextContent("free");
+    fireEvent.click(screen.getByRole("button", { name: "entrar" }));
+    await waitFor(() => expect(screen.getByTestId("plan")).toHaveTextContent("pro"));
+    fireEvent.click(screen.getByRole("button", { name: "sair" }));
+    expect(screen.getByTestId("plan")).toHaveTextContent("free");
   });
 });
