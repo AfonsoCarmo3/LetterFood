@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import type { ReviewItem } from "@/types/homepage";
+import { getDemoSeed } from "@/data/profileData";
 
 export type PlanTier = "free" | "pro";
 
@@ -50,10 +51,12 @@ export interface UserList {
 /** Free plan limit for user lists; Pro is unlimited. */
 export const FREE_LIST_LIMIT = 3;
 
-interface LetterFoodState {
-  user: SessionUser | null;
-  myLists: UserList[];
+/** Everything that belongs to one account. Empty while nobody is signed in. */
+export interface PersonalData {
+  profileName: string;
+  selectedPlan: PlanTier;
   subscription: SubscriptionRecord | null;
+  myLists: UserList[];
   watchedIds: string[];
   likedIds: string[];
   watchlistIds: string[];
@@ -61,31 +64,54 @@ interface LetterFoodState {
   likedReviewIds: string[];
   likedListIds: string[];
   followingRestaurantIds: string[];
+  /** Community members the user follows (FRIENDS ids). */
+  followingUserIds: string[];
+  /** Reviews written in the app, per dish id. */
   customReviews: Record<string, ReviewItem[]>;
-  profileName: string;
-  selectedPlan: PlanTier;
+  /** The user's own star rating per dish id (0.5 – 5). */
+  ratings: Record<string, number>;
   reservations: ReservationItem[];
 }
 
-const STORAGE_KEY = "letterfood_state_v1";
+interface LetterFoodState extends PersonalData {
+  user: SessionUser | null;
+  /** Saved personal data of accounts that signed out on this browser, by email. */
+  accounts: Record<string, PersonalData>;
+}
 
-const DEFAULT_STATE: LetterFoodState = {
-  user: null,
+const STORAGE_KEY = "letterfood_state_v2";
+
+export const EMPTY_PERSONAL_DATA: PersonalData = {
+  profileName: "",
+  selectedPlan: "free",
   subscription: null,
   myLists: [],
-  watchedIds: ["dish-amigos-1", "dish-amigos-4"],
-  // Liked dishes are the profile's "Comidas Favoritas".
-  likedIds: ["dish-amigos-1", "dish-amigos-2", "dish-amigos-3", "dish-amigos-4"],
-  watchlistIds: ["dish-pt-4"],
+  watchedIds: [],
+  likedIds: [],
+  watchlistIds: [],
   wantToEatAgainIds: [],
   likedReviewIds: [],
   likedListIds: [],
-  followingRestaurantIds: ["rest-taberna-belga"],
+  followingRestaurantIds: [],
+  followingUserIds: [],
   customReviews: {},
-  profileName: "Afonso",
-  selectedPlan: "free",
+  ratings: {},
   reservations: [],
 };
+
+const DEFAULT_STATE: LetterFoodState = {
+  ...EMPTY_PERSONAL_DATA,
+  user: null,
+  accounts: {},
+};
+
+function pickPersonal(state: LetterFoodState): PersonalData {
+  const personal = { ...EMPTY_PERSONAL_DATA };
+  for (const key of Object.keys(EMPTY_PERSONAL_DATA) as (keyof PersonalData)[]) {
+    (personal as Record<string, unknown>)[key] = state[key];
+  }
+  return personal;
+}
 
 interface LetterFoodContextValue extends LetterFoodState {
   toggleWatched: (dishId: string) => void;
@@ -95,7 +121,11 @@ interface LetterFoodContextValue extends LetterFoodState {
   toggleReviewLike: (reviewId: string) => void;
   toggleListLike: (listId: string) => void;
   toggleFollowRestaurant: (restaurantId: string) => void;
+  toggleFollowUser: (userId: string) => void;
+  /** Sets (or clears with 0) the user's rating of a dish; rating marks it as tasted. */
+  rateDish: (dishId: string, rating: number) => void;
   addDishReview: (dishId: string, review: ReviewItem) => void;
+  deleteDishReview: (dishId: string, reviewId: string) => void;
   setProfileName: (name: string) => void;
   setSelectedPlan: (plan: PlanTier) => void;
   addReservation: (reservation: ReservationItem) => void;
@@ -114,13 +144,19 @@ function toggleInArray(list: string[], id: string): string[] {
   return list.includes(id) ? list.filter((item) => item !== id) : [...list, id];
 }
 
+function withId(list: string[], id: string): string[] {
+  return list.includes(id) ? list : [...list, id];
+}
+
 export function LetterFoodProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<LetterFoodState>(() => {
     if (typeof window === "undefined") return DEFAULT_STATE;
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (raw) {
-        return { ...DEFAULT_STATE, ...(JSON.parse(raw) as Partial<LetterFoodState>) };
+        const saved = { ...DEFAULT_STATE, ...(JSON.parse(raw) as Partial<LetterFoodState>) };
+        // Personal data only exists for a signed-in account.
+        return saved.user ? saved : { ...saved, ...EMPTY_PERSONAL_DATA };
       }
     } catch {
       // Ignore storage errors
@@ -136,76 +172,116 @@ export function LetterFoodProvider({ children }: { children: ReactNode }) {
     }
   }, [state]);
 
+  /** Applies `update` only while signed in: visitors have no personal data. */
+  const updatePersonal = (update: (prev: LetterFoodState) => Partial<LetterFoodState>) =>
+    setState((prev) => (prev.user ? { ...prev, ...update(prev) } : prev));
+
   const value: LetterFoodContextValue = {
     ...state,
     toggleWatched: (id) =>
-      setState((prev) => ({ ...prev, watchedIds: toggleInArray(prev.watchedIds, id) })),
-    toggleLiked: (id) =>
-      setState((prev) => ({ ...prev, likedIds: toggleInArray(prev.likedIds, id) })),
+      updatePersonal((prev) => {
+        const watchedIds = toggleInArray(prev.watchedIds, id);
+        if (watchedIds.includes(id)) {
+          // Tasting a dish takes it off "Quero provar".
+          return { watchedIds, watchlistIds: prev.watchlistIds.filter((d) => d !== id) };
+        }
+        const ratings = { ...prev.ratings };
+        delete ratings[id];
+        return {
+          watchedIds,
+          ratings,
+          wantToEatAgainIds: prev.wantToEatAgainIds.filter((d) => d !== id),
+        };
+      }),
+    toggleLiked: (id) => updatePersonal((prev) => ({ likedIds: toggleInArray(prev.likedIds, id) })),
     toggleWatchlist: (id) =>
-      setState((prev) => ({ ...prev, watchlistIds: toggleInArray(prev.watchlistIds, id) })),
+      updatePersonal((prev) => ({ watchlistIds: toggleInArray(prev.watchlistIds, id) })),
     toggleWantToEatAgain: (id) =>
-      setState((prev) => ({
-        ...prev,
+      updatePersonal((prev) => ({
         wantToEatAgainIds: toggleInArray(prev.wantToEatAgainIds, id),
       })),
     toggleReviewLike: (id) =>
-      setState((prev) => ({
-        ...prev,
-        likedReviewIds: toggleInArray(prev.likedReviewIds, id),
-      })),
+      updatePersonal((prev) => ({ likedReviewIds: toggleInArray(prev.likedReviewIds, id) })),
     toggleListLike: (id) =>
-      setState((prev) => ({ ...prev, likedListIds: toggleInArray(prev.likedListIds, id) })),
+      updatePersonal((prev) => ({ likedListIds: toggleInArray(prev.likedListIds, id) })),
     toggleFollowRestaurant: (id) =>
-      setState((prev) => ({
-        ...prev,
+      updatePersonal((prev) => ({
         followingRestaurantIds: toggleInArray(prev.followingRestaurantIds, id),
       })),
+    toggleFollowUser: (id) =>
+      updatePersonal((prev) => ({ followingUserIds: toggleInArray(prev.followingUserIds, id) })),
+    rateDish: (dishId, rating) =>
+      updatePersonal((prev) => {
+        const ratings = { ...prev.ratings };
+        if (rating > 0) ratings[dishId] = rating;
+        else delete ratings[dishId];
+        return {
+          ratings,
+          watchedIds: rating > 0 ? withId(prev.watchedIds, dishId) : prev.watchedIds,
+          watchlistIds:
+            rating > 0 ? prev.watchlistIds.filter((d) => d !== dishId) : prev.watchlistIds,
+        };
+      }),
     addDishReview: (dishId, review) =>
-      setState((prev) => ({
-        ...prev,
+      updatePersonal((prev) => ({
         customReviews: {
           ...prev.customReviews,
           [dishId]: [review, ...(prev.customReviews[dishId] ?? [])],
         },
+        ratings: { ...prev.ratings, [dishId]: review.rating },
+        watchedIds: withId(prev.watchedIds, dishId),
+        watchlistIds: prev.watchlistIds.filter((d) => d !== dishId),
+      })),
+    deleteDishReview: (dishId, reviewId) =>
+      updatePersonal((prev) => ({
+        customReviews: {
+          ...prev.customReviews,
+          [dishId]: (prev.customReviews[dishId] ?? []).filter((r) => r.id !== reviewId),
+        },
       })),
     setProfileName: (profileName) =>
-      setState((prev) => ({ ...prev, profileName: profileName.trim() || prev.profileName })),
-    setSelectedPlan: (selectedPlan) => setState((prev) => ({ ...prev, selectedPlan })),
+      updatePersonal((prev) => ({ profileName: profileName.trim() || prev.profileName })),
+    setSelectedPlan: (selectedPlan) => updatePersonal(() => ({ selectedPlan })),
     addReservation: (reservation) =>
-      setState((prev) => ({
-        ...prev,
-        reservations: [reservation, ...prev.reservations],
-      })),
+      updatePersonal((prev) => ({ reservations: [reservation, ...prev.reservations] })),
     cancelReservation: (id) =>
-      setState((prev) => ({
-        ...prev,
+      updatePersonal((prev) => ({
         reservations: prev.reservations.filter((r) => r.id !== id),
       })),
     signIn: (user) =>
-      setState((prev) => ({
-        ...prev,
-        user,
-        profileName: user.name,
-        selectedPlan: user.plan ?? prev.selectedPlan,
-      })),
-    // The plan belongs to the account, so it does not survive signing out.
+      setState((prev) => {
+        const saved = prev.accounts[user.email];
+        const personal: PersonalData = saved ?? {
+          ...EMPTY_PERSONAL_DATA,
+          ...getDemoSeed(user.email),
+          profileName: user.name,
+          selectedPlan: user.plan ?? "free",
+        };
+        return { ...prev, ...personal, user };
+      }),
+    // Personal data is kept per account and hidden again until the next sign-in.
     signOut: () =>
-      setState((prev) => ({ ...prev, user: null, selectedPlan: "free", subscription: null })),
+      setState((prev) => {
+        if (!prev.user) return prev;
+        return {
+          ...prev,
+          ...EMPTY_PERSONAL_DATA,
+          user: null,
+          accounts: { ...prev.accounts, [prev.user.email]: pickPersonal(prev) },
+        };
+      }),
     completeSubscription: (subscription) =>
-      setState((prev) => ({ ...prev, subscription, selectedPlan: subscription.plan })),
+      updatePersonal(() => ({ subscription, selectedPlan: subscription.plan })),
     saveList: (list) =>
-      setState((prev) => ({
-        ...prev,
+      updatePersonal((prev) => ({
         myLists: prev.myLists.some((l) => l.id === list.id)
           ? prev.myLists.map((l) => (l.id === list.id ? list : l))
           : [list, ...prev.myLists],
       })),
     deleteList: (listId) =>
-      setState((prev) => ({ ...prev, myLists: prev.myLists.filter((l) => l.id !== listId) })),
+      updatePersonal((prev) => ({ myLists: prev.myLists.filter((l) => l.id !== listId) })),
     toggleDishInList: (listId, dishId) =>
-      setState((prev) => ({
-        ...prev,
+      updatePersonal((prev) => ({
         myLists: prev.myLists.map((l) =>
           l.id === listId ? { ...l, dishIds: toggleInArray(l.dishIds, dishId) } : l,
         ),
@@ -215,26 +291,31 @@ export function LetterFoodProvider({ children }: { children: ReactNode }) {
   return <LetterFoodContext.Provider value={value}>{children}</LetterFoodContext.Provider>;
 }
 
+const noop = () => {};
+
 const FALLBACK_CONTEXT: LetterFoodContextValue = {
   ...DEFAULT_STATE,
-  toggleWatched: () => {},
-  toggleLiked: () => {},
-  toggleWatchlist: () => {},
-  toggleWantToEatAgain: () => {},
-  toggleReviewLike: () => {},
-  toggleListLike: () => {},
-  toggleFollowRestaurant: () => {},
-  addDishReview: () => {},
-  setProfileName: () => {},
-  setSelectedPlan: () => {},
-  addReservation: () => {},
-  cancelReservation: () => {},
-  signIn: () => {},
-  signOut: () => {},
-  completeSubscription: () => {},
-  saveList: () => {},
-  deleteList: () => {},
-  toggleDishInList: () => {},
+  toggleWatched: noop,
+  toggleLiked: noop,
+  toggleWatchlist: noop,
+  toggleWantToEatAgain: noop,
+  toggleReviewLike: noop,
+  toggleListLike: noop,
+  toggleFollowRestaurant: noop,
+  toggleFollowUser: noop,
+  rateDish: noop,
+  addDishReview: noop,
+  deleteDishReview: noop,
+  setProfileName: noop,
+  setSelectedPlan: noop,
+  addReservation: noop,
+  cancelReservation: noop,
+  signIn: noop,
+  signOut: noop,
+  completeSubscription: noop,
+  saveList: noop,
+  deleteList: noop,
+  toggleDishInList: noop,
 };
 
 export function useLetterFood(): LetterFoodContextValue {

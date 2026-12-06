@@ -1,3 +1,4 @@
+import { renderWithSession } from "@/test/renderWithSession";
 import { describe, it, expect } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { LetterFoodProvider } from "@/context/LetterFoodContext";
@@ -46,9 +47,15 @@ describe("Sign-in", () => {
 });
 
 describe("Planos", () => {
-  it("offers to buy the Pro plan and shows yearly pricing", () => {
-    render(<PlanosPage />);
+  it("asks visitors to sign in before buying", () => {
+    renderWithSession(<PlanosPage />, { signedIn: false });
+    expect(screen.getByRole("button", { name: "Iniciar sessão para comprar" })).toBeInTheDocument();
+  });
+
+  it("offers to buy the Pro plan at 10 €/month and shows yearly pricing", () => {
+    renderWithSession(<PlanosPage />);
     expect(screen.getByRole("button", { name: "Comprar LetterFood Pro" })).toBeInTheDocument();
+    expect(screen.getAllByText(/10,00\s€/).length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole("radio", { name: /Anual/ }));
     expect(screen.getByText("/ano")).toBeInTheDocument();
   });
@@ -60,7 +67,7 @@ describe("Restaurantes", () => {
     const search = screen.getByRole("searchbox", { name: "Pesquisar restaurantes" });
 
     fireEvent.change(search, { target: { value: "sushi" } });
-    await waitFor(() => expect(screen.getByText("2 restaurantes encontrados")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText("3 restaurantes encontrados")).toBeInTheDocument());
 
     fireEvent.change(search, { target: { value: "inexistente" } });
     expect(

@@ -40,7 +40,16 @@ describe("Homepage - Letterboxd Inspired Layout and Feature Components", () => {
     render(<DishSection title="Popular entre amigos" dishes={POPULAR_AMIGOS_DISHES} />);
 
     expect(screen.getByRole("heading", { name: "Popular entre amigos" })).toBeInTheDocument();
-    expect(screen.getAllByText("Afonso").length).toBe(5);
+    // Each dish shows a different friend (the project team).
+    for (const friend of [
+      "Guilherme Almeida",
+      "Luísa Marques",
+      "Gustavo Von Hafe",
+      "João Carmo",
+      "Mariana Esteves",
+    ]) {
+      expect(screen.getByText(friend)).toBeInTheDocument();
+    }
     expect(screen.getByText("Francesinha Especial")).toBeInTheDocument();
     expect(screen.getByText("Combinado Sushi Tokusen")).toBeInTheDocument();
     expect(screen.getByText("Polvo à Lagareiro")).toBeInTheDocument();

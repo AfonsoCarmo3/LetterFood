@@ -3,7 +3,7 @@ import { render } from "@testing-library/react";
 import { LetterFoodProvider, type PlanTier } from "@/context/LetterFoodContext";
 import { ToastProvider } from "@/context/ToastContext";
 
-const STORAGE_KEY = "letterfood_state_v1";
+const STORAGE_KEY = "letterfood_state_v2";
 
 interface SessionOptions {
   signedIn?: boolean;

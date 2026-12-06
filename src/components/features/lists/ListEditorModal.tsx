@@ -2,8 +2,8 @@
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion } from "framer-motion";
-import { Check, Search, X } from "lucide-react";
+import { Check, Search } from "lucide-react";
+import { Modal } from "@/components/ui/Modal";
 import { ALL_DISHES } from "@/data/catalogData";
 import { getCategoryImage } from "@/data/categoryImages";
 import { useLetterFood, type UserList } from "@/context/LetterFoodContext";
@@ -67,7 +67,7 @@ function ListEditorForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="pt-4 space-y-4" noValidate>
+    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
       <label className="block">
         <span className="block text-xs font-medium text-zinc-300 mb-1">Título *</span>
         <input
@@ -130,7 +130,7 @@ function ListEditorForm({
                   </span>
                   <span className="relative w-8 h-11 rounded overflow-hidden flex-shrink-0">
                     <Image
-                      src={getCategoryImage(dish.category)}
+                      src={getCategoryImage(dish.category, dish.id)}
                       alt=""
                       fill
                       sizes="32px"
@@ -171,42 +171,15 @@ function ListEditorForm({
 
 export function ListEditorModal({ open, list, onClose, ...rest }: ListEditorModalProps) {
   return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={onClose}
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
-        >
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="list-editor-title"
-            initial={{ opacity: 0, scale: 0.96, y: 12 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 12 }}
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-lg bg-[#1D1D1D] border border-white/15 rounded-2xl p-6 shadow-2xl max-h-[92vh] overflow-y-auto"
-          >
-            <div className="flex items-start justify-between gap-4 pb-3 border-b border-white/10">
-              <h2 id="list-editor-title" className="text-xl font-bold text-white">
-                {list ? "Editar lista" : "Nova lista"}
-              </h2>
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Fechar"
-                className="p-2 rounded-full bg-white/5 hover:bg-white/15 text-zinc-300 cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <ListEditorForm key={list?.id ?? "new"} list={list} onClose={onClose} {...rest} />
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+    <Modal
+      open={open}
+      onClose={onClose}
+      size="md"
+      eyebrow={list ? "A minha lista" : "Criar"}
+      title={list ? "Editar lista" : "Nova lista"}
+      description="Junta os teus pratos preferidos e partilha-os com a comunidade."
+    >
+      <ListEditorForm key={list?.id ?? "new"} list={list} onClose={onClose} {...rest} />
+    </Modal>
   );
 }

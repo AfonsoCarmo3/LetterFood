@@ -27,7 +27,7 @@ export default function ProfilePage() {
           <FavoritesSection />
           <WatchlistSection />
           <WantToEatAgainSection />
-          <RecentActivitySection />
+          <RecentActivitySection limit={10} />
           <ProfileReviewsSection limit={2} />
         </main>
       </RequireAuth>

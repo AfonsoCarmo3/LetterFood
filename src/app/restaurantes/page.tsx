@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Search, SlidersHorizontal, Star, Store, MapPin } from "lucide-react";
+import { Search, SlidersHorizontal, Star, Store, MapPin, Euro, X } from "lucide-react";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
@@ -14,6 +14,9 @@ import { PortugalMap } from "@/components/features/restaurants/PortugalMap";
 import { useLetterFood } from "@/context/LetterFoodContext";
 import { useToast } from "@/context/ToastContext";
 import { useAuthGuard } from "@/hooks/useAuthGuard";
+import { Select } from "@/components/ui/Select";
+import { getOpeningStatus } from "@/lib/openingStatus";
+import { useNow } from "@/hooks/useNow";
 
 type PriceFilter = "all" | RestaurantItem["priceRange"];
 type SortKey = "rating" | "name" | "dishes";
@@ -30,7 +33,10 @@ const AVERAGE_RATING =
   ALL_RESTAURANTS.reduce((sum, r) => sum + r.rating, 0) / ALL_RESTAURANTS.length;
 
 function normalize(value: string): string {
-  return value.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
 }
 
 export default function RestaurantesPage() {
@@ -39,6 +45,8 @@ export default function RestaurantesPage() {
   const [price, setPrice] = useState<PriceFilter>("all");
   const [sortBy, setSortBy] = useState<SortKey>("rating");
   const [onlyFollowing, setOnlyFollowing] = useState(false);
+  const [onlyOpen, setOnlyOpen] = useState(false);
+  const now = useNow();
   const [reserveTarget, setReserveTarget] = useState<RestaurantItem | null>(null);
   const { followingRestaurantIds, toggleFollowRestaurant } = useLetterFood();
   const { showToast } = useToast();
@@ -64,19 +72,22 @@ export default function RestaurantesPage() {
       const matchesCity = selectedCity === "all" || r.city === selectedCity;
       const matchesPrice = price === "all" || r.priceRange === price;
       const matchesFollowing = !onlyFollowing || followingRestaurantIds.includes(r.id);
-      return matchesQuery && matchesCity && matchesPrice && matchesFollowing;
+      const state = now ? getOpeningStatus(r.schedule, now).state : "open";
+      const matchesOpen = !onlyOpen || state === "open" || state === "closing-soon";
+      return matchesQuery && matchesCity && matchesPrice && matchesFollowing && matchesOpen;
     }).sort((a, b) => {
       if (sortBy === "name") return a.name.localeCompare(b.name);
       if (sortBy === "dishes") return b.dishesCount - a.dishesCount;
       return b.rating - a.rating;
     });
-  }, [query, selectedCity, price, sortBy, onlyFollowing, followingRestaurantIds]);
+  }, [query, selectedCity, price, sortBy, onlyFollowing, onlyOpen, now, followingRestaurantIds]);
 
   const resetFilters = () => {
     setQuery("");
     setSelectedCity("all");
     setPrice("all");
     setOnlyFollowing(false);
+    setOnlyOpen(false);
   };
 
   return (
@@ -124,8 +135,8 @@ export default function RestaurantesPage() {
             <MyReservations />
 
             {/* Filter bar */}
-            <div className="flex flex-col lg:flex-row gap-3 mb-5 bg-[#242328] p-4 rounded-2xl border border-white/10">
-              <div className="flex-1 flex items-center gap-2.5 bg-black/40 border border-white/10 rounded-xl px-4 py-2.5">
+            <div className="relative z-30 flex flex-col lg:flex-row gap-3 mb-5 bg-[#242328] p-3 rounded-2xl border border-white/10 shadow-lg">
+              <div className="flex-1 flex items-center gap-2.5 bg-black/40 border border-white/10 focus-within:border-[#FF6B4A]/70 rounded-xl px-4 py-2.5 transition-colors">
                 <Search className="w-4 h-4 text-zinc-400" />
                 <input
                   type="search"
@@ -135,69 +146,69 @@ export default function RestaurantesPage() {
                   aria-label="Pesquisar restaurantes"
                   className="w-full bg-transparent text-sm text-white placeholder-zinc-500 focus:outline-none"
                 />
+                {query && (
+                  <button
+                    type="button"
+                    onClick={() => setQuery("")}
+                    aria-label="Limpar pesquisa"
+                    className="text-zinc-500 hover:text-white cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
               </div>
-              <div className="flex items-center gap-2 bg-black/40 border border-white/10 rounded-xl px-3.5 py-2.5">
-                <span className="text-sm text-zinc-400">Preço</span>
-                <select
-                  value={price}
-                  onChange={(e) => setPrice(e.target.value as PriceFilter)}
-                  aria-label="Filtrar por preço"
-                  className="bg-transparent text-sm text-white focus:outline-none cursor-pointer"
-                >
-                  <option value="all" className="bg-[#1D1D1D]">
-                    Todos
-                  </option>
-                  <option value="€" className="bg-[#1D1D1D]">
-                    €
-                  </option>
-                  <option value="€€" className="bg-[#1D1D1D]">
-                    €€
-                  </option>
-                  <option value="€€€" className="bg-[#1D1D1D]">
-                    €€€
-                  </option>
-                </select>
-              </div>
-              <div className="flex items-center gap-2 bg-black/40 border border-white/10 rounded-xl px-3.5 py-2.5">
-                <SlidersHorizontal className="w-4 h-4 text-zinc-400" />
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as SortKey)}
-                  aria-label="Ordenar restaurantes"
-                  className="bg-transparent text-sm text-white focus:outline-none cursor-pointer"
-                >
-                  <option value="rating" className="bg-[#1D1D1D]">
-                    Melhor avaliados
-                  </option>
-                  <option value="dishes" className="bg-[#1D1D1D]">
-                    Mais pratos
-                  </option>
-                  <option value="name" className="bg-[#1D1D1D]">
-                    Ordem alfabética
-                  </option>
-                </select>
-              </div>
+              <Select
+                label="Filtrar por cidade"
+                value={selectedCity}
+                onChange={setSelectedCity}
+                icon={<MapPin className="w-4 h-4" />}
+                className="lg:w-56"
+                options={[
+                  { value: "all", label: "Todas as cidades" },
+                  ...CITIES.map((c) => ({
+                    value: c,
+                    label: c,
+                    hint: String(ALL_RESTAURANTS.filter((r) => r.city === c).length),
+                  })),
+                ]}
+              />
+              <Select
+                label="Filtrar por preço"
+                value={price}
+                onChange={setPrice}
+                icon={<Euro className="w-4 h-4" />}
+                className="lg:w-44"
+                options={[
+                  { value: "all", label: "Qualquer preço" },
+                  { value: "€", label: "€ · Económico" },
+                  { value: "€€", label: "€€ · Médio" },
+                  { value: "€€€", label: "€€€ · Premium" },
+                ]}
+              />
+              <Select
+                label="Ordenar restaurantes"
+                value={sortBy}
+                onChange={setSortBy}
+                icon={<SlidersHorizontal className="w-4 h-4" />}
+                className="lg:w-52"
+                options={[
+                  { value: "rating", label: "Melhor avaliados" },
+                  { value: "dishes", label: "Mais pratos" },
+                  { value: "name", label: "Ordem alfabética" },
+                ]}
+              />
             </div>
 
             <div className="flex flex-wrap items-center gap-2 mb-8">
               <button
                 type="button"
-                onClick={() => setSelectedCity("all")}
-                className={chipClass(selectedCity === "all")}
+                aria-pressed={onlyOpen}
+                onClick={() => setOnlyOpen((v) => !v)}
+                className={chipClass(onlyOpen)}
               >
-                Todas
+                <span className="inline-block w-2 h-2 rounded-full bg-[#00E054] mr-1.5 align-middle" />
+                Abertos agora
               </button>
-              {CITIES.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => setSelectedCity(c)}
-                  className={chipClass(selectedCity === c)}
-                >
-                  {c}
-                </button>
-              ))}
-              <span className="w-px h-6 bg-white/15 mx-1" aria-hidden />
               <button
                 type="button"
                 aria-pressed={onlyFollowing}
@@ -206,6 +217,15 @@ export default function RestaurantesPage() {
               >
                 Só os que sigo
               </button>
+              {selectedCity !== "all" && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedCity("all")}
+                  className={`${chipClass(true)} inline-flex items-center gap-1.5`}
+                >
+                  <MapPin className="w-3.5 h-3.5" /> {selectedCity} <X className="w-3.5 h-3.5" />
+                </button>
+              )}
               <span className="ml-auto text-sm text-zinc-400">
                 {filtered.length}{" "}
                 {filtered.length === 1 ? "restaurante encontrado" : "restaurantes encontrados"}
@@ -235,7 +255,10 @@ export default function RestaurantesPage() {
                     </button>
                   </div>
                 ) : (
-                  <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <StaggerGrid
+                    key={`${selectedCity}-${price}-${sortBy}-${onlyFollowing}-${onlyOpen}`}
+                    className="grid grid-cols-1 md:grid-cols-2 gap-5"
+                  >
                     {filtered.map((rest) => (
                       <StaggerItem key={rest.id}>
                         <RestaurantCard

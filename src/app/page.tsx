@@ -5,6 +5,7 @@ import { HeroBanner } from "@/components/features/home/HeroBanner";
 import { DishSection } from "@/components/features/home/DishSection";
 import { CommunityListsSection } from "@/components/features/home/CommunityListsSection";
 import { LatestReviewsSection } from "@/components/features/home/LatestReviewsSection";
+import { DishRoulette } from "@/components/features/home/DishRoulette";
 import {
   POPULAR_AMIGOS_DISHES,
   POPULAR_PORTUGAL_DISHES,
@@ -27,10 +28,13 @@ export default function Home() {
           {/* Section 1: Popular entre amigos */}
           <DishSection
             title="Popular entre amigos"
-            moreHref="/pratos"
+            moreHref={null}
             dishes={POPULAR_AMIGOS_DISHES}
             showAuthorRating={false}
           />
+
+          {/* "Não sabes o que comer?" roulette */}
+          <DishRoulette />
 
           {/* Section 2: Popular em Portugal */}
           <DishSection
@@ -40,7 +44,7 @@ export default function Home() {
           />
 
           {/* Section 3: Listas da Comunidade (Letterboxd Style) */}
-          <CommunityListsSection lists={COMMUNITY_LISTS} />
+          <CommunityListsSection lists={COMMUNITY_LISTS.slice(0, 3)} />
 
           {/* Section 4: Últimas Reviews */}
           <LatestReviewsSection reviews={LATEST_REVIEWS} moreHref="/reviews" />

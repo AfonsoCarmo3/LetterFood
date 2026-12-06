@@ -40,9 +40,10 @@ describe("DishReviewForm", () => {
     const fourStarButton = screen.getByRole("button", { name: "Classificar com 4 estrelas" });
     fireEvent.click(fourStarButton);
     expect(screen.getByRole("group", { name: "Classificação: 4 de 5 estrelas" })).toBeVisible();
+    // Clicking the same value again clears it; the left half of a star gives .5.
     fireEvent.click(fourStarButton);
-    expect(screen.getByRole("group", { name: "Classificação: 3.5 de 5 estrelas" })).toBeVisible();
-    fireEvent.click(fourStarButton);
+    expect(screen.getByRole("group", { name: "Classificação: 0 de 5 estrelas" })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Classificar com 3 estrelas" }));
     expect(screen.getByRole("group", { name: "Classificação: 3 de 5 estrelas" })).toBeVisible();
     fireEvent.change(screen.getByLabelText("Etiquetas (opcional)"), {
       target: { value: "sushi" },

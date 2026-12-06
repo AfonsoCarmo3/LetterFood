@@ -31,7 +31,7 @@ describe("Pro checkout (SAP + Moloni ready)", () => {
 
   it("splits the VAT-inclusive price into net + 23% VAT", () => {
     const { net, vat } = splitVat(PRO_PRICES.monthly);
-    expect(net).toBe(4.06);
+    expect(net).toBe(8.13);
     expect(Math.round((net + vat) * 100) / 100).toBe(PRO_PRICES.monthly);
   });
 
@@ -54,7 +54,7 @@ describe("Pro checkout (SAP + Moloni ready)", () => {
     const invoice = buildMoloniInvoiceReceiptPayload(request, 1234, new Date("2026-12-05"));
     expect(invoice.customer_id).toBe(1234);
     expect(invoice.date).toBe("2026-12-05");
-    expect(invoice.products[0]).toMatchObject({ qty: 1, price: 4.06 });
+    expect(invoice.products[0]).toMatchObject({ qty: 1, price: 8.13 });
     expect(invoice.products[0].taxes[0].value).toBe(23);
     expect(invoice.payment_method[0].value).toBe(PRO_PRICES.monthly);
   });

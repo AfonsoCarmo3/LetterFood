@@ -1,9 +1,9 @@
 import type { BillingCycle } from "./types";
 
-/** Pro plan prices in EUR, VAT included. Yearly = 10 months (2 free). */
+/** Pro plan prices in EUR, VAT included (10 €/month, as in the MA1 report). Yearly = 10 months (2 free). */
 export const PRO_PRICES: Record<BillingCycle, number> = {
-  monthly: 4.99,
-  yearly: 49.9,
+  monthly: 10,
+  yearly: 100,
 };
 
 /** Portuguese standard VAT rate (%) applied to the subscription. */

@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { DishPoster } from "@/components/ui/DishPoster";
 import { WantToEatAgainSection } from "@/components/features/profile/WantToEatAgainSection";
 import { LetterFoodProvider } from "@/context/LetterFoodContext";
+import { renderWithSession } from "@/test/renderWithSession";
 
 const dishProps = {
   name: "Francesinha Especial",
@@ -32,11 +33,12 @@ describe("Dish poster food actions", () => {
   });
 
   it("saves tried dishes to the profile's eat-again section", () => {
-    render(
-      <LetterFoodProvider>
+    renderWithSession(
+      <>
         <DishPoster {...dishProps} dishId="dish-amigos-1" />
         <WantToEatAgainSection />
-      </LetterFoodProvider>,
+      </>,
+      { extraState: { watchedIds: ["dish-amigos-1"] } },
     );
 
     const repeatButton = screen.getByRole("button", { name: "Quero voltar a comer" });
