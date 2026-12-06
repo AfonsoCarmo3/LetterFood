@@ -26,7 +26,6 @@ export function DishCard({ dish, showAuthorRating = true }: DishCardProps) {
             city={dish.city}
             category={dish.category}
             gradient={dish.gradient}
-            accentColor={dish.accentColor}
             rating={dish.rating}
           />
         </TiltCard>

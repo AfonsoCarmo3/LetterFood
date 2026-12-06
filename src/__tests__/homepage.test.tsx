@@ -77,7 +77,8 @@ describe("Homepage - Letterboxd Inspired Layout and Feature Components", () => {
   it("renders the entire Home page integrated without runtime errors", () => {
     render(<Home />);
 
-    expect(screen.getByRole("heading", { name: /Bem-vindo de volta/i })).toBeInTheDocument();
+    // Without a session the hero greets visitors generically.
+    expect(screen.getByRole("heading", { name: /Bem-vindo ao LetterFood/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Popular entre amigos" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Popular em Portugal" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Listas da Comunidade" })).toBeInTheDocument();

@@ -20,24 +20,46 @@ const CATEGORIES: { value: "all" | DishCategory; label: string }[] = [
   { value: "sobremesa", label: "Sobremesa" },
 ];
 
+/** Lowercase, trim and strip accents so "Évora " matches "evora". */
+function normalizeText(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .toLowerCase();
+}
+
+/**
+ * Resolves the free-text location typed in the search bar to a known city.
+ * Accepts partial input ("lisb") and extra text ("Porto, Portugal").
+ * Returns "all" when empty, or the raw text when no city matches, so the
+ * catalog shows no results instead of silently ignoring the location.
+ */
+function resolveCity(rawLocation: string): string {
+  const location = normalizeText(rawLocation);
+  if (!location) return "all";
+  const match =
+    AVAILABLE_CITIES.find((c) => normalizeText(c) === location) ??
+    AVAILABLE_CITIES.find((c) => normalizeText(c).startsWith(location)) ??
+    AVAILABLE_CITIES.find((c) => location.includes(normalizeText(c)));
+  return match ?? rawLocation.trim();
+}
+
 function DishesCatalogContent() {
   const searchParams = useSearchParams();
   const initialQuery = searchParams.get("q") ?? "";
-  const initialCity = searchParams.get("city") ?? "all";
+  const initialCity = resolveCity(searchParams.get("city") ?? "");
 
   const [query, setQuery] = useState(initialQuery);
-  const selectedInitialCity =
-    AVAILABLE_CITIES.find(
-      (availableCity) => availableCity.toLowerCase() === initialCity.trim().toLowerCase(),
-    ) ?? "all";
-  const [city, setCity] = useState(selectedInitialCity);
+  const [city, setCity] = useState(initialCity);
+  const isUnknownCity = city !== "all" && !AVAILABLE_CITIES.includes(city);
   const [category, setCategory] = useState<"all" | DishCategory>("all");
   const [sortBy, setSortBy] = useState<"rating" | "name">("rating");
 
   const filteredDishes = useMemo(() => {
     return ALL_DISHES.filter((dish) => {
       const matchesCategory = category === "all" || dish.category === category;
-      const matchesCity = city === "all" || dish.city.toLowerCase() === city.toLowerCase();
+      const matchesCity = city === "all" || normalizeText(dish.city) === normalizeText(city);
       const q = query.trim().toLowerCase();
       const matchesQuery =
         !q || dish.name.toLowerCase().includes(q) || dish.restaurant.toLowerCase().includes(q);
@@ -93,6 +115,11 @@ function DishesCatalogContent() {
               <option value="all" className="bg-[#1D1D1D]">
                 Todas as cidades
               </option>
+              {isUnknownCity && (
+                <option value={city} className="bg-[#1D1D1D]">
+                  {city}
+                </option>
+              )}
               {AVAILABLE_CITIES.map((c) => (
                 <option key={c} value={c} className="bg-[#1D1D1D]">
                   {c}
@@ -169,13 +196,19 @@ function DishesCatalogContent() {
   );
 }
 
+/** Remount the catalog when the URL search changes so filters follow new searches. */
+function DishesCatalogContentWithParams() {
+  const searchParams = useSearchParams();
+  return <DishesCatalogContent key={searchParams.toString()} />;
+}
+
 export default function PratosPage() {
   return (
     <MotionProvider>
       <div className="min-h-screen flex flex-col bg-[#2F2E33] text-white">
         <Navbar />
         <Suspense fallback={<div className="flex-1" />}>
-          <DishesCatalogContent />
+          <DishesCatalogContentWithParams />
         </Suspense>
         <Footer />
       </div>

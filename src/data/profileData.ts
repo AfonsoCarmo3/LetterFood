@@ -1,4 +1,5 @@
 import type { DishItem, ReviewItem } from "@/types/homepage";
+import { POPULAR_AMIGOS_DISHES, POPULAR_PORTUGAL_DISHES } from "./homepageData";
 
 export interface ProfileStat {
   label: string;
@@ -17,111 +18,29 @@ export const PROFILE_USER = {
   initials: "JC",
 };
 
-export const FAVORITE_DISHES: DishItem[] = [
-  {
-    id: "fav-1",
-    name: "Francesinha Especial",
-    restaurant: "Taberna Belga",
-    city: "Braga",
-    category: "francesinha",
-    gradient: "from-amber-950/80 via-zinc-900 to-black",
-    accentColor: "#FF6B4A",
-    rating: 4.8,
-  },
-  {
-    id: "fav-2",
-    name: "Combinado Sushi Tokusen",
-    restaurant: "Shari Bar",
-    city: "Porto",
-    category: "sushi",
-    gradient: "from-teal-950/80 via-zinc-900 to-black",
-    accentColor: "#00E054",
-    rating: 4.5,
-  },
-  {
-    id: "fav-3",
-    name: "Pizza Diavola & Burrata",
-    restaurant: "Il Forno",
-    city: "Braga",
-    category: "pizza",
-    gradient: "from-red-950/80 via-zinc-900 to-black",
-    accentColor: "#FFB800",
-    rating: 4.6,
-  },
-  {
-    id: "fav-4",
-    name: "Cozido à Portuguesa",
-    restaurant: "Adega dos Sabores",
-    city: "Guimarães",
-    category: "tradicional",
-    gradient: "from-stone-900 via-zinc-900 to-black",
-    accentColor: "#EF4444",
-    rating: 4.7,
-  },
+/**
+ * Recent activity references real catalog dishes (same ids as ALL_DISHES) so
+ * that clicking a poster opens its /pratos/[id] page. Favorites come from the
+ * liked dishes in LetterFoodContext.
+ */
+/** Recent activity: catalog dish id + the rating Afonso gave it. */
+const RECENT_ACTIVITY: { dishId: string; rating: number }[] = [
+  { dishId: "dish-amigos-1", rating: 5 },
+  { dishId: "dish-amigos-2", rating: 4 },
+  { dishId: "dish-amigos-3", rating: 4 },
+  { dishId: "dish-amigos-4", rating: 5 },
 ];
 
-export const RECENT_ACTIVITY_DISHES: DishItem[] = [
-  {
-    id: "act-1",
-    name: "Francesinha Especial",
-    restaurant: "Taberna Belga",
-    city: "Braga",
-    category: "francesinha",
-    gradient: "from-amber-950/80 via-zinc-900 to-black",
-    accentColor: "#FF6B4A",
-    rating: 4.8,
-    author: {
-      name: "Afonso",
-      initials: "JC",
-      rating: 5,
-    },
-  },
-  {
-    id: "act-2",
-    name: "Combinado Sushi Tokusen",
-    restaurant: "Shari Bar",
-    city: "Porto",
-    category: "sushi",
-    gradient: "from-teal-950/80 via-zinc-900 to-black",
-    accentColor: "#00E054",
-    rating: 4.5,
-    author: {
-      name: "Afonso",
-      initials: "JC",
-      rating: 4,
-    },
-  },
-  {
-    id: "act-3",
-    name: "Pizza Diavola & Burrata",
-    restaurant: "Il Forno",
-    city: "Braga",
-    category: "pizza",
-    gradient: "from-red-950/80 via-zinc-900 to-black",
-    accentColor: "#FFB800",
-    rating: 4.6,
-    author: {
-      name: "Afonso",
-      initials: "JC",
-      rating: 4,
-    },
-  },
-  {
-    id: "act-4",
-    name: "Cozido à Portuguesa",
-    restaurant: "Adega dos Sabores",
-    city: "Guimarães",
-    category: "tradicional",
-    gradient: "from-stone-900 via-zinc-900 to-black",
-    accentColor: "#EF4444",
-    rating: 4.7,
-    author: {
-      name: "Afonso",
-      initials: "JC",
-      rating: 5,
-    },
-  },
-];
+function findCatalogDish(id: string): DishItem {
+  const dish = [...POPULAR_AMIGOS_DISHES, ...POPULAR_PORTUGAL_DISHES].find((d) => d.id === id);
+  if (!dish) throw new Error(`Profile references unknown dish id "${id}"`);
+  return dish;
+}
+
+export const RECENT_ACTIVITY_DISHES: DishItem[] = RECENT_ACTIVITY.map(({ dishId, rating }) => ({
+  ...findCatalogDish(dishId),
+  author: { name: PROFILE_USER.name, initials: PROFILE_USER.initials, rating },
+}));
 
 export const PROFILE_REVIEWS: ReviewItem[] = [
   {

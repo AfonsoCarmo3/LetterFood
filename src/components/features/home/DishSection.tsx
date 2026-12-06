@@ -5,7 +5,8 @@ import type { DishItem } from "@/types/homepage";
 
 interface DishSectionProps {
   title: string;
-  moreHref?: string;
+  /** Target of the "Mais" link; pass null to hide it (e.g. on a full list page). */
+  moreHref?: string | null;
   dishes: DishItem[];
   showAuthorRating?: boolean;
   emptyMessage?: string;
@@ -27,12 +28,14 @@ export function DishSection({
             <h2 className="text-xl sm:text-2xl lg:text-[28px] font-medium text-white tracking-normal">
               {title}
             </h2>
-            <Link
-              href={moreHref}
-              className="text-sm sm:text-base font-normal text-white/90 hover:text-white underline underline-offset-4 decoration-[#DAD9D9] transition-colors"
-            >
-              Mais
-            </Link>
+            {moreHref && (
+              <Link
+                href={moreHref}
+                className="text-sm sm:text-base font-normal text-white/90 hover:text-white underline underline-offset-4 decoration-[#DAD9D9] transition-colors"
+              >
+                Mais
+              </Link>
+            )}
           </div>
         </Reveal>
 

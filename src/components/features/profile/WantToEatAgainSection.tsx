@@ -4,14 +4,20 @@ import { DishSection } from "@/components/features/home/DishSection";
 import { ALL_DISHES } from "@/data/catalogData";
 import { useLetterFood } from "@/context/LetterFoodContext";
 
-export function WantToEatAgainSection() {
+interface WantToEatAgainSectionProps {
+  moreHref?: string | null;
+}
+
+export function WantToEatAgainSection({
+  moreHref = "/perfil/quero-voltar-a-comer",
+}: WantToEatAgainSectionProps) {
   const { wantToEatAgainIds } = useLetterFood();
   const dishes = ALL_DISHES.filter((dish) => wantToEatAgainIds.includes(dish.id));
 
   return (
     <DishSection
       title="Quero voltar a comer"
-      moreHref="/pratos"
+      moreHref={moreHref}
       dishes={dishes}
       emptyMessage="Ainda não guardaste pratos para voltar a comer."
     />

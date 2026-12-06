@@ -8,23 +8,10 @@ import { X, CheckCircle2, Calendar, Clock, Users } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLetterFood, type ReservationItem } from "@/context/LetterFoodContext";
 import type { RestaurantItem } from "@/data/catalogData";
+import { isValidPortugueseNif } from "@/lib/validation";
+import { useToast } from "@/context/ToastContext";
 
-/**
- * Validates a Portuguese NIF (9 digits + modulo 11 check digit).
- */
-export function isValidPortugueseNif(nif: string): boolean {
-  if (!/^\d{9}$/.test(nif)) return false;
-  const firstDigit = nif[0];
-  if (!["1", "2", "3", "5", "6", "8", "9"].includes(firstDigit)) return false;
-
-  let sum = 0;
-  for (let i = 0; i < 8; i++) {
-    sum += Number(nif[i]) * (9 - i);
-  }
-  const remainder = sum % 11;
-  const checkDigit = remainder < 2 ? 0 : 11 - remainder;
-  return checkDigit === Number(nif[8]);
-}
+export { isValidPortugueseNif };
 
 const reservationSchema = z.object({
   name: z.string().trim().min(2, "Indica o teu nome completo."),
@@ -64,6 +51,7 @@ interface ReservationModalProps {
 export function ReservationModal({ restaurant, onClose }: ReservationModalProps) {
   const { addReservation, profileName } = useLetterFood();
   const [confirmed, setConfirmed] = useState<ReservationItem | null>(null);
+  const { showToast } = useToast();
 
   const {
     register,
@@ -100,6 +88,7 @@ export function ReservationModal({ restaurant, onClose }: ReservationModalProps)
       notes: data.notes || undefined,
     };
     addReservation(item);
+    showToast(`Reserva em ${restaurant.name} confirmada.`);
     setConfirmed(item);
   };
 

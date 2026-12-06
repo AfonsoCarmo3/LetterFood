@@ -9,6 +9,7 @@ vi.mock("next/navigation", () => ({
     back: vi.fn(),
   }),
   useSearchParams: () => new URLSearchParams(),
+  usePathname: () => "/",
   useParams: () => ({ id: "dish-amigos-1" }),
 }));
 

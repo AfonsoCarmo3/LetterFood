@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Search, ChevronDown } from "lucide-react";
+import { Search } from "lucide-react";
 import { ScrollHeader } from "@/components/motion/ScrollHeader";
+import { UserMenu } from "./UserMenu";
 import type { NavLinkItem } from "@/types/homepage";
 
 interface NavbarProps {
@@ -17,11 +18,7 @@ const DEFAULT_NAV_LINKS: NavLinkItem[] = [
   { label: "PLANOS", href: "/planos" },
 ];
 
-export function Navbar({
-  navLinks = DEFAULT_NAV_LINKS,
-  userName = "João Carmo",
-  userInitials = "JC",
-}: NavbarProps) {
+export function Navbar({ navLinks = DEFAULT_NAV_LINKS, userName, userInitials }: NavbarProps) {
   return (
     <ScrollHeader>
       <div className="app-container h-[78px] lg:h-[90px] flex items-center justify-between">
@@ -70,17 +67,8 @@ export function Navbar({
             aria-hidden="true"
           />
 
-          {/* User Profile Initials Pill (Letterboxd Style) */}
-          <Link
-            href="/perfil"
-            aria-label={`Perfil de ${userName}`}
-            className="flex items-center gap-1.5 group cursor-pointer"
-          >
-            <div className="w-8.5 h-8.5 lg:w-9.5 lg:h-9.5 rounded-full bg-gradient-to-tr from-zinc-800 to-zinc-700 border-2 border-white/30 group-hover:border-[#FF6B4A] flex items-center justify-center transition-all shadow-inner">
-              <span className="text-xs font-bold text-white tracking-wider">{userInitials}</span>
-            </div>
-            <ChevronDown className="w-3.5 h-3.5 text-zinc-400 group-hover:text-white transition-colors hidden sm:block" />
-          </Link>
+          {/* Session: "Iniciar sessão" button or the user avatar menu */}
+          <UserMenu userName={userName} userInitials={userInitials} />
         </div>
       </div>
     </ScrollHeader>

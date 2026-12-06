@@ -19,7 +19,41 @@ export interface ReservationItem {
   notes?: string;
 }
 
+/** Signed-in user (front-end session; replace with the real auth provider later). */
+export interface SessionUser {
+  name: string;
+  email: string;
+  initials: string;
+  /** Plan stored on the account; applied on sign-in when present. */
+  plan?: PlanTier;
+}
+
+/** Last completed Pro purchase, as returned by the checkout service. */
+export interface SubscriptionRecord {
+  orderId: string;
+  plan: PlanTier;
+  purchasedAt: string;
+  sapBusinessPartnerId?: string;
+  moloniDocumentId?: number;
+  invoicePdfUrl?: string;
+}
+
+/** A list created by the user on /listas. */
+export interface UserList {
+  id: string;
+  title: string;
+  description: string;
+  dishIds: string[];
+  createdAt: string;
+}
+
+/** Free plan limit for user lists; Pro is unlimited. */
+export const FREE_LIST_LIMIT = 3;
+
 interface LetterFoodState {
+  user: SessionUser | null;
+  myLists: UserList[];
+  subscription: SubscriptionRecord | null;
   watchedIds: string[];
   likedIds: string[];
   watchlistIds: string[];
@@ -36,8 +70,12 @@ interface LetterFoodState {
 const STORAGE_KEY = "letterfood_state_v1";
 
 const DEFAULT_STATE: LetterFoodState = {
+  user: null,
+  subscription: null,
+  myLists: [],
   watchedIds: ["dish-amigos-1", "dish-amigos-4"],
-  likedIds: ["dish-amigos-1"],
+  // Liked dishes are the profile's "Comidas Favoritas".
+  likedIds: ["dish-amigos-1", "dish-amigos-2", "dish-amigos-3", "dish-amigos-4"],
   watchlistIds: ["dish-pt-4"],
   wantToEatAgainIds: [],
   likedReviewIds: [],
@@ -61,6 +99,13 @@ interface LetterFoodContextValue extends LetterFoodState {
   setProfileName: (name: string) => void;
   setSelectedPlan: (plan: PlanTier) => void;
   addReservation: (reservation: ReservationItem) => void;
+  cancelReservation: (reservationId: string) => void;
+  signIn: (user: SessionUser) => void;
+  signOut: () => void;
+  completeSubscription: (subscription: SubscriptionRecord) => void;
+  saveList: (list: UserList) => void;
+  deleteList: (listId: string) => void;
+  toggleDishInList: (listId: string, dishId: string) => void;
 }
 
 const LetterFoodContext = createContext<LetterFoodContextValue | null>(null);
@@ -132,6 +177,39 @@ export function LetterFoodProvider({ children }: { children: ReactNode }) {
         ...prev,
         reservations: [reservation, ...prev.reservations],
       })),
+    cancelReservation: (id) =>
+      setState((prev) => ({
+        ...prev,
+        reservations: prev.reservations.filter((r) => r.id !== id),
+      })),
+    signIn: (user) =>
+      setState((prev) => ({
+        ...prev,
+        user,
+        profileName: user.name,
+        selectedPlan: user.plan ?? prev.selectedPlan,
+      })),
+    // The plan belongs to the account, so it does not survive signing out.
+    signOut: () =>
+      setState((prev) => ({ ...prev, user: null, selectedPlan: "free", subscription: null })),
+    completeSubscription: (subscription) =>
+      setState((prev) => ({ ...prev, subscription, selectedPlan: subscription.plan })),
+    saveList: (list) =>
+      setState((prev) => ({
+        ...prev,
+        myLists: prev.myLists.some((l) => l.id === list.id)
+          ? prev.myLists.map((l) => (l.id === list.id ? list : l))
+          : [list, ...prev.myLists],
+      })),
+    deleteList: (listId) =>
+      setState((prev) => ({ ...prev, myLists: prev.myLists.filter((l) => l.id !== listId) })),
+    toggleDishInList: (listId, dishId) =>
+      setState((prev) => ({
+        ...prev,
+        myLists: prev.myLists.map((l) =>
+          l.id === listId ? { ...l, dishIds: toggleInArray(l.dishIds, dishId) } : l,
+        ),
+      })),
   };
 
   return <LetterFoodContext.Provider value={value}>{children}</LetterFoodContext.Provider>;
@@ -150,6 +228,13 @@ const FALLBACK_CONTEXT: LetterFoodContextValue = {
   setProfileName: () => {},
   setSelectedPlan: () => {},
   addReservation: () => {},
+  cancelReservation: () => {},
+  signIn: () => {},
+  signOut: () => {},
+  completeSubscription: () => {},
+  saveList: () => {},
+  deleteList: () => {},
+  toggleDishInList: () => {},
 };
 
 export function useLetterFood(): LetterFoodContextValue {

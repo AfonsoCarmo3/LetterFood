@@ -4,6 +4,7 @@ import Image from "next/image";
 import { Eye, Bookmark, RotateCcw, Star } from "lucide-react";
 import { getCategoryImage } from "@/data/categoryImages";
 import { useLetterFood } from "@/context/LetterFoodContext";
+import { useToast } from "@/context/ToastContext";
 import type { DishCategory } from "@/types/homepage";
 
 interface DishPosterProps {
@@ -13,7 +14,6 @@ interface DishPosterProps {
   city: string;
   category: DishCategory;
   gradient?: string;
-  accentColor?: string;
   rating?: number;
   showActionsOnHover?: boolean;
   className?: string;
@@ -26,7 +26,6 @@ export function DishPoster({
   city,
   category,
   gradient = "from-[#2A313A] via-[#1B2127] to-[#11161B]",
-  accentColor = "#FF6B4A",
   rating,
   showActionsOnHover = true,
   className = "",
@@ -39,6 +38,7 @@ export function DishPoster({
     toggleWatchlist,
     toggleWantToEatAgain,
   } = useLetterFood();
+  const { showToast } = useToast();
 
   const isWatched = dishId ? watchedIds.includes(dishId) : false;
   const isWatchlisted = dishId ? watchlistIds.includes(dishId) : false;
@@ -98,7 +98,9 @@ export function DishPoster({
                   onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
-                    if (dishId) toggleWatched(dishId);
+                    if (!dishId) return;
+                    toggleWatched(dishId);
+                    showToast(`${name} removido dos provados.`);
                   }}
                   className="w-8 h-8 rounded-full flex items-center justify-center transition-colors border cursor-pointer bg-[#00E054] text-black border-[#00E054]"
                 >
@@ -112,7 +114,13 @@ export function DishPoster({
                   onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
-                    if (dishId) toggleWantToEatAgain(dishId);
+                    if (!dishId) return;
+                    toggleWantToEatAgain(dishId);
+                    showToast(
+                      wantsToEatAgain
+                        ? `${name} removido de “Quero voltar a comer”.`
+                        : `${name} guardado em “Quero voltar a comer”.`,
+                    );
                   }}
                   className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors border cursor-pointer ${
                     wantsToEatAgain
@@ -132,7 +140,13 @@ export function DishPoster({
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
-                  if (dishId) toggleWatchlist(dishId);
+                  if (!dishId) return;
+                  toggleWatchlist(dishId);
+                  showToast(
+                    isWatchlisted
+                      ? `${name} removido de “Quero provar”.`
+                      : `${name} guardado em “Quero provar”.`,
+                  );
                 }}
                 className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors border cursor-pointer ${
                   isWatchlisted
@@ -155,12 +169,6 @@ export function DishPoster({
           </span>
         </div>
       )}
-
-      {/* Decorative inner film-like accent line */}
-      <div
-        className="absolute bottom-0 left-0 right-0 h-[2.5px] opacity-75"
-        style={{ backgroundColor: accentColor }}
-      />
     </div>
   );
 }

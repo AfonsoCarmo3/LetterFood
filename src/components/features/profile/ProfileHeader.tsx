@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Pencil } from "lucide-react";
-import { PROFILE_STATS, PROFILE_USER } from "@/data/profileData";
+import { Check, Crown, Pencil } from "lucide-react";
+import { PROFILE_STATS } from "@/data/profileData";
+import { getInitials } from "@/lib/validation";
+import { useToast } from "@/context/ToastContext";
 import { useLetterFood } from "@/context/LetterFoodContext";
 
 interface ProfileHeaderProps {
@@ -13,12 +15,15 @@ interface ProfileHeaderProps {
 
 export function ProfileHeader({
   name,
-  initials = PROFILE_USER.initials,
+  initials: initialsOverride,
   stats = PROFILE_STATS,
 }: ProfileHeaderProps) {
-  const { profileName, setProfileName, watchedIds, followingRestaurantIds } = useLetterFood();
+  const { profileName, setProfileName, watchedIds, followingRestaurantIds, selectedPlan } =
+    useLetterFood();
   const displayName = name ?? profileName;
+  const initials = initialsOverride ?? getInitials(displayName);
   const [isEditing, setIsEditing] = useState(false);
+  const { showToast } = useToast();
   const [draftName, setDraftName] = useState(displayName);
 
   const dynamicStats = stats.map((stat) => {
@@ -35,6 +40,7 @@ export function ProfileHeader({
     e.preventDefault();
     setProfileName(draftName);
     setIsEditing(false);
+    showToast("Nome do perfil atualizado.");
   };
 
   return (
@@ -74,9 +80,16 @@ export function ProfileHeader({
                   </button>
                 </form>
               ) : (
-                <h1 className="text-4xl sm:text-5xl lg:text-[64px] lg:leading-[80px] font-medium text-white tracking-tight">
-                  {displayName}
-                </h1>
+                <div className="flex items-center gap-3">
+                  <h1 className="text-4xl sm:text-5xl lg:text-[64px] lg:leading-[80px] font-medium text-white tracking-tight">
+                    {displayName}
+                  </h1>
+                  {selectedPlan === "pro" && (
+                    <span className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFB800]/15 border border-[#FFB800]/40 text-[#FFB800] text-xs font-bold uppercase tracking-wider">
+                      <Crown className="w-3.5 h-3.5" /> Pro
+                    </span>
+                  )}
+                </div>
               )}
 
               {/* Interactive Edit Profile Button */}

@@ -5,6 +5,7 @@ import { MotionProvider } from "@/components/motion/MotionProvider";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { CommunityListsSection } from "@/components/features/home/CommunityListsSection";
+import { MyListsSection } from "@/components/features/lists/MyListsSection";
 import { ALL_LISTS } from "@/data/catalogData";
 import { useLetterFood } from "@/context/LetterFoodContext";
 
@@ -28,6 +29,7 @@ export default function ListasPage() {
       <div className="min-h-screen flex flex-col bg-[#2F2E33] text-white">
         <Navbar />
         <main className="flex-1 py-6 lg:py-10">
+          <MyListsSection />
           <div className="app-container flex items-center justify-end gap-3 mb-2">
             <span className="text-xs text-zinc-400">Ordenar por:</span>
             <button
