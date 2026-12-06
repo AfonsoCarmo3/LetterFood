@@ -8,12 +8,14 @@ interface LatestReviewsSectionProps {
   /** Target of the "Mais" link; pass null to hide it (e.g. on a full list page). */
   moreHref?: string | null;
   reviews: ReviewItem[];
+  emptyMessage?: string;
 }
 
 export function LatestReviewsSection({
   title = "Últimas Reviews",
   moreHref = "#",
   reviews,
+  emptyMessage,
 }: LatestReviewsSectionProps) {
   return (
     <section className="w-full py-5 lg:py-8">
@@ -34,6 +36,12 @@ export function LatestReviewsSection({
             )}
           </div>
         </Reveal>
+
+        {reviews.length === 0 && emptyMessage && (
+          <p role="status" className="py-8 text-sm text-zinc-400">
+            {emptyMessage}
+          </p>
+        )}
 
         {/* Reviews Stack */}
         <div className="space-y-8 lg:space-y-10">

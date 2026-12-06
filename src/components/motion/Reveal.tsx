@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { useRef } from "react";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 import type { ReactNode } from "react";
 import { MOTION_DURATION, MOTION_EASE, MOTION_VIEWPORT, STAGGER_DELAY } from "./tokens";
 
@@ -35,14 +36,21 @@ interface StaggerGridProps {
   className?: string;
 }
 
+/**
+ * Grid whose children fade in one after another when it scrolls into view.
+ * Uses `animate` (not `whileInView`) so items added later — e.g. after a
+ * filter changes — also animate to visible instead of staying hidden.
+ */
 export function StaggerGrid({ children, className = "" }: StaggerGridProps) {
   const shouldReduceMotion = useReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, MOTION_VIEWPORT);
 
   return (
     <motion.div
+      ref={ref}
       initial={shouldReduceMotion ? false : "hidden"}
-      whileInView="visible"
-      viewport={MOTION_VIEWPORT}
+      animate={shouldReduceMotion || inView ? "visible" : "hidden"}
       variants={{
         hidden: {},
         visible: {

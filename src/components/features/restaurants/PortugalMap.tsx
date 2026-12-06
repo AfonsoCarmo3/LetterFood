@@ -89,12 +89,15 @@ interface PortugalMapProps {
 }
 
 export function PortugalMap({ restaurants, selectedCity, onSelectCity }: PortugalMapProps) {
-  const pins = toCityPins(restaurants);
+  // Big pins first so nearby small ones (Porto / Matosinhos) stay clickable on top.
+  const pins = toCityPins(restaurants).sort((a, b) => b.count - a.count);
 
   return (
     <figure className="bg-[#242328] border border-white/10 rounded-2xl p-4">
       <figcaption className="text-sm font-semibold text-white mb-1">Mapa de parceiros</figcaption>
-      <p className="text-xs text-zinc-400 mb-3">Carrega numa cidade para filtrar.</p>
+      <p className="text-xs text-zinc-400 mb-3">
+        Passa o rato pelos pontos e carrega numa cidade para filtrar.
+      </p>
       <svg
         viewBox="0 0 290 540"
         className="w-full max-w-[260px] mx-auto h-auto"
@@ -104,7 +107,9 @@ export function PortugalMap({ restaurants, selectedCity, onSelectCity }: Portuga
         <path d={OUTLINE_PATH} className="fill-white/5 stroke-white/25" strokeWidth={1.5} />
         {pins.map((pin) => {
           const selected = selectedCity === pin.city;
-          const radius = 6 + pin.count * 2;
+          const radius = 5 + pin.count * 1.5;
+          // Labels go left of pins in the east half so they stay inside the map.
+          const labelLeft = pin.x > 150;
           return (
             <g
               key={pin.city}
@@ -134,9 +139,16 @@ export function PortugalMap({ restaurants, selectedCity, onSelectCity }: Portuga
                 strokeWidth={2}
               />
               <text
-                x={pin.x + radius + 5}
+                x={labelLeft ? pin.x - radius - 5 : pin.x + radius + 5}
                 y={pin.y + 4}
-                className="fill-zinc-200 text-[13px] font-medium pointer-events-none"
+                textAnchor={labelLeft ? "end" : "start"}
+                paintOrder="stroke"
+                className={`fill-white stroke-[#242328] text-[13px] font-semibold pointer-events-none transition-opacity ${
+                  selected
+                    ? "opacity-100"
+                    : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
+                }`}
+                strokeWidth={4}
               >
                 {pin.city} ({pin.count})
               </text>

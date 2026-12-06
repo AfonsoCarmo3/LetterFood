@@ -1,18 +1,27 @@
 "use client";
 
 import Link from "next/link";
-import { Star } from "lucide-react";
+import { Eye, Star } from "lucide-react";
 import { DishPoster } from "@/components/ui/DishPoster";
+import { StarDisplay } from "@/components/ui/StarRating";
 import { TiltCard } from "@/components/motion/TiltCard";
+import { useLetterFood } from "@/context/LetterFoodContext";
+import { useIsClient } from "@/hooks/useIsClient";
 import type { DishItem } from "@/types/homepage";
 
 interface DishCardProps {
   dish: DishItem;
   showAuthorRating?: boolean;
+  /** Show the signed-in user's own rating under dishes they tasted. */
+  showMyRating?: boolean;
 }
 
-export function DishCard({ dish, showAuthorRating = true }: DishCardProps) {
+export function DishCard({ dish, showAuthorRating = true, showMyRating = true }: DishCardProps) {
   const author = dish.author;
+  const isClient = useIsClient();
+  const { user, watchedIds, ratings } = useLetterFood();
+  const tasted = showMyRating && isClient && !!user && watchedIds.includes(dish.id);
+  const myRating = ratings[dish.id];
 
   return (
     <div className="flex flex-col w-full group cursor-pointer">
@@ -30,6 +39,21 @@ export function DishCard({ dish, showAuthorRating = true }: DishCardProps) {
           />
         </TiltCard>
       </Link>
+
+      {/* The user's own rating for dishes they already tasted */}
+      {tasted && !author && (
+        <div className="flex items-center gap-1.5 mt-2 px-0.5 text-[11px] text-zinc-400">
+          <Eye className="w-3.5 h-3.5 text-[#00E054]" aria-hidden="true" />
+          {myRating ? (
+            <>
+              <span className="sr-only">A tua nota:</span>
+              <StarDisplay value={myRating} size="xs" />
+            </>
+          ) : (
+            <span>Provado · sem nota</span>
+          )}
+        </div>
+      )}
 
       {/* Reviewer / Friend metadata pill (Popular entre amigos) */}
       {author && (

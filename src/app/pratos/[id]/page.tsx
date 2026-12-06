@@ -1,29 +1,156 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
+import type { ReactNode } from "react";
 import { useParams } from "next/navigation";
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, Eye, Heart, Bookmark, Star, MapPin, Euro, Store, PenLine } from "lucide-react";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import {
+  ArrowLeft,
+  Bookmark,
+  Eye,
+  Euro,
+  Heart,
+  MapPin,
+  MessageSquareText,
+  PenLine,
+  RotateCcw,
+  Star,
+  Store,
+} from "lucide-react";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { DishPoster } from "@/components/ui/DishPoster";
+import { Modal } from "@/components/ui/Modal";
+import { StarDisplay, StarRatingInput, RATING_LABELS } from "@/components/ui/StarRating";
+import { TiltCard } from "@/components/motion/TiltCard";
 import { DishReviewForm } from "@/components/features/dishes/DishReviewForm";
 import type { DishReviewDraft } from "@/components/features/dishes/DishReviewForm";
-import { ReviewCard } from "@/components/features/home/ReviewCard";
+import { DishReviewItem } from "@/components/features/dishes/DishReviewItem";
 import { DishSection } from "@/components/features/home/DishSection";
 import { AddToListMenu } from "@/components/features/lists/AddToListMenu";
+import { OpeningBadge } from "@/components/features/restaurants/OpeningBadge";
 import {
   getDishById,
   getRestaurantForDish,
+  getReviewsForDish,
   getSimilarDishes,
-  ALL_REVIEWS,
 } from "@/data/catalogData";
+import { CATEGORY_LABELS, getCategoryImage } from "@/data/categoryImages";
+import { getFriendByName } from "@/data/friends";
 import { useToast } from "@/context/ToastContext";
 import { useAuthGuard, signInHref } from "@/hooks/useAuthGuard";
 import { useProfileIdentity } from "@/hooks/useProfileIdentity";
 import { formatEuro } from "@/services/checkout/pricing";
 import { useLetterFood } from "@/context/LetterFoodContext";
+import type { DishItem, ReviewItem } from "@/types/homepage";
+
+/** Unique id for a review written in the app (called from event handlers only). */
+function newReviewId(dishId: string): string {
+  return `custom-${dishId}-${Date.now().toString(36)}`;
+}
+
+function hash(value: string): number {
+  let h = 0;
+  for (let i = 0; i < value.length; i++) h = (h * 31 + value.charCodeAt(i)) >>> 0;
+  return h;
+}
+
+/** Community vote distribution (5★ → 1★), consistent with the dish's average. */
+function ratingDistribution(dish: DishItem, extraVotes: number): number[] {
+  const mean = dish.rating ?? 4;
+  const total = 40 + (hash(dish.id) % 160) + extraVotes;
+  const weights = [5, 4, 3, 2, 1].map((k) => Math.exp(-((k - mean) ** 2) / 0.9));
+  const sum = weights.reduce((a, b) => a + b, 0);
+  return weights.map((w) => Math.round((w / sum) * total));
+}
+
+interface ActionButtonProps {
+  active: boolean;
+  onClick: () => void;
+  icon: ReactNode;
+  label: string;
+  activeLabel: string;
+  activeClass: string;
+}
+
+/** Toggle button with a springy icon pop when it switches on. */
+function ActionButton({
+  active,
+  onClick,
+  icon,
+  label,
+  activeLabel,
+  activeClass,
+}: ActionButtonProps) {
+  const reduceMotion = useReducedMotion();
+  return (
+    <motion.button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      whileTap={reduceMotion ? undefined : { scale: 0.93 }}
+      className={`px-5 py-2.5 rounded-full text-sm font-semibold flex items-center gap-2 transition-colors cursor-pointer border ${
+        active
+          ? `${activeClass} border-transparent`
+          : "bg-white/5 text-white border-white/15 hover:border-white/35 hover:bg-white/10"
+      }`}
+    >
+      <motion.span
+        key={active ? "on" : "off"}
+        initial={reduceMotion || !active ? false : { scale: 0.4, rotate: -25 }}
+        animate={{ scale: 1, rotate: 0 }}
+        transition={{ type: "spring", stiffness: 520, damping: 14 }}
+        className="flex"
+      >
+        {icon}
+      </motion.span>
+      {active ? activeLabel : label}
+    </motion.button>
+  );
+}
+
+function RatingSummary({ dish, votes }: { dish: DishItem; votes: number[] }) {
+  const total = votes.reduce((a, b) => a + b, 0);
+  const max = Math.max(...votes, 1);
+  return (
+    <div className="rounded-3xl bg-black/35 backdrop-blur-md border border-white/10 p-5 sm:p-6">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-400">
+        Média da comunidade
+      </p>
+      <div className="flex items-end gap-3 mt-2">
+        <span className="text-6xl font-extrabold text-white leading-none tabular-nums">
+          {dish.rating?.toFixed(1) ?? "–"}
+        </span>
+        <div className="pb-1">
+          <StarDisplay value={dish.rating ?? 0} size="md" />
+          <p className="text-xs text-zinc-400 mt-1">{total} avaliações</p>
+        </div>
+      </div>
+      <ul className="mt-5 space-y-1.5" aria-label="Distribuição das avaliações">
+        {votes.map((count, i) => (
+          <li key={5 - i} className="grid grid-cols-[28px_1fr_36px] items-center gap-2 text-xs">
+            <span className="flex items-center gap-0.5 text-zinc-300">
+              {5 - i}
+              <Star className="w-3 h-3 fill-[#00E054] text-[#00E054]" />
+            </span>
+            <span className="h-2 rounded-full bg-white/5 overflow-hidden">
+              <motion.span
+                initial={{ width: 0 }}
+                animate={{ width: `${(count / max) * 100}%` }}
+                transition={{ duration: 0.8, delay: 0.15 + i * 0.07, ease: "easeOut" }}
+                className="block h-full rounded-full bg-gradient-to-r from-[#00E054] to-[#7CF5A8]"
+              />
+            </span>
+            <span className="text-right text-zinc-400 tabular-nums">{count}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 function DishDetailContent() {
   const params = useParams<{ id: string }>();
@@ -32,15 +159,23 @@ function DishDetailContent() {
     watchedIds,
     likedIds,
     watchlistIds,
+    wantToEatAgainIds,
+    followingUserIds,
     customReviews,
+    ratings,
     toggleWatched,
     toggleLiked,
     toggleWatchlist,
+    toggleWantToEatAgain,
+    rateDish,
     addDishReview,
+    deleteDishReview,
   } = useLetterFood();
   const { showToast } = useToast();
-  const { user, isReady } = useAuthGuard();
+  const { user, isReady, requireAuth } = useAuthGuard();
   const identity = useProfileIdentity();
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const [reviewFilter, setReviewFilter] = useState<"all" | "friends">("all");
 
   if (!dish) {
     return (
@@ -62,20 +197,33 @@ function DishDetailContent() {
     );
   }
 
-  const isWatched = watchedIds.includes(dish.id);
-  const isLiked = likedIds.includes(dish.id);
-  const isWatchlisted = watchlistIds.includes(dish.id);
+  const signedIn = isReady && !!user;
+  const isWatched = signedIn && watchedIds.includes(dish.id);
+  const isLiked = signedIn && likedIds.includes(dish.id);
+  const isWatchlisted = signedIn && watchlistIds.includes(dish.id);
+  const wantsAgain = signedIn && wantToEatAgainIds.includes(dish.id);
+  const myRating = signedIn ? (ratings[dish.id] ?? 0) : 0;
+  const myReviews = signedIn ? (customReviews[dish.id] ?? []) : [];
+  const communityReviews = getReviewsForDish(dish.id);
+  const friendReviews = communityReviews.filter((r) => {
+    const friend = getFriendByName(r.authorName);
+    return friend && followingUserIds.includes(friend.id);
+  });
+  const shownReviews: ReviewItem[] = reviewFilter === "friends" ? friendReviews : communityReviews;
+  const votes = ratingDistribution(dish, communityReviews.length + myReviews.length);
+  const restaurant = getRestaurantForDish(dish);
+  const similarDishes = getSimilarDishes(dish);
+  const image = getCategoryImage(dish.category, dish.id);
 
-  const dishReviews = [
-    ...(customReviews[dish.id] ?? []),
-    ...ALL_REVIEWS.filter((r) =>
-      r.dishName.toLowerCase().includes(dish.name.split(" ")[0].toLowerCase()),
-    ),
-  ];
+  /** Personal actions need a session; visitors are sent to /entrar and come back. */
+  const guarded = (reason: string, action: () => void) => () => {
+    if (requireAuth(reason)) action();
+  };
 
   const handleAddReview = (draft: DishReviewDraft) => {
     addDishReview(dish.id, {
-      id: `custom-${dish.id}-${dishReviews.length + 1}`,
+      id: newReviewId(dish.id),
+      dishId: dish.id,
       dishName: dish.name,
       restaurant: dish.restaurant,
       city: dish.city,
@@ -88,171 +236,195 @@ function DishDetailContent() {
       likesCount: 0,
       layoutVariant: "image-left",
     });
-    if (!isWatched) toggleWatched(dish.id);
-    showToast("Review publicada.");
-  };
-
-  const restaurant = getRestaurantForDish(dish);
-  const similarDishes = getSimilarDishes(dish);
-  const toggleWithToast = (toggle: () => void, active: boolean, on: string, off: string) => {
-    toggle();
-    showToast(active ? off : on);
+    setReviewOpen(false);
+    showToast("Review publicada e guardada no teu perfil.");
   };
 
   return (
     <MotionProvider>
       <div className="min-h-screen flex flex-col bg-[#2F2E33] text-white">
         <Navbar />
-        <main className="flex-1 py-8 lg:py-12">
-          <div className="app-container">
-            <Link
-              href="/pratos"
-              className="inline-flex items-center gap-2 text-sm text-zinc-400 hover:text-white mb-6 transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Voltar ao catálogo
-            </Link>
+        <main className="flex-1 pb-12">
+          {/* Cinematic hero with the dish photo blurred behind */}
+          <section className="relative overflow-hidden border-b border-white/10">
+            <Image
+              src={image}
+              alt=""
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover scale-110 blur-2xl opacity-45"
+            />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#2F2E33]/40 via-[#2F2E33]/75 to-[#2F2E33]" />
 
-            {/* Dish Hero Detail */}
-            <div className="flex flex-col md:flex-row gap-8 lg:gap-12 pb-10 border-b border-white/15">
-              <div className="w-[220px] sm:w-[250px] flex-shrink-0 mx-auto md:mx-0">
-                <DishPoster
-                  dishId={dish.id}
-                  name={dish.name}
-                  restaurant={dish.restaurant}
-                  city={dish.city}
-                  category={dish.category}
-                  gradient={dish.gradient}
-                  rating={dish.rating}
-                  showActionsOnHover={false}
-                />
-              </div>
+            <div className="relative app-container py-8 lg:py-12">
+              <Link
+                href="/pratos"
+                className="inline-flex items-center gap-2 text-sm text-zinc-300 hover:text-white mb-6 transition-colors"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                Voltar ao catálogo
+              </Link>
 
-              <div className="flex-1 flex flex-col justify-center">
-                <span className="text-xs font-semibold uppercase tracking-wider text-[#FF6B4A] mb-2">
-                  {dish.category}
-                </span>
-                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight">
-                  {dish.name}
-                </h1>
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-zinc-300 text-base sm:text-lg mt-3">
-                  <span className="flex items-center gap-2">
-                    <Store className="w-4 h-4 text-[#FF6B4A]" />
-                    {restaurant ? (
-                      <Link
-                        href={`/restaurantes/${restaurant.id}`}
-                        className="underline underline-offset-4 decoration-white/30 hover:text-white hover:decoration-[#FF6B4A]"
-                      >
-                        {dish.restaurant}
-                      </Link>
-                    ) : (
-                      dish.restaurant
-                    )}
+              <div className="grid grid-cols-1 md:grid-cols-[240px_1fr] xl:grid-cols-[260px_1fr_320px] gap-8 lg:gap-12 items-center">
+                <motion.div
+                  initial={{ opacity: 0, y: 24, rotate: -2 }}
+                  animate={{ opacity: 1, y: 0, rotate: 0 }}
+                  transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                  className="w-[220px] sm:w-[240px] lg:w-[260px] mx-auto md:mx-0 group"
+                >
+                  <TiltCard>
+                    <DishPoster
+                      dishId={dish.id}
+                      name={dish.name}
+                      restaurant={dish.restaurant}
+                      city={dish.city}
+                      category={dish.category}
+                      gradient={dish.gradient}
+                      rating={dish.rating}
+                      showActionsOnHover={false}
+                      className="shadow-[0_30px_60px_rgba(0,0,0,0.55)]"
+                    />
+                  </TiltCard>
+                </motion.div>
+
+                <motion.div
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: 0.1 }}
+                  className="min-w-0"
+                >
+                  <span className="inline-block text-[11px] font-semibold uppercase tracking-[0.18em] px-2.5 py-1 rounded-full bg-[#FF6B4A]/15 border border-[#FF6B4A]/40 text-[#FF6B4A]">
+                    {CATEGORY_LABELS[dish.category]}
                   </span>
-                  <span className="flex items-center gap-2">
-                    <MapPin className="w-4 h-4 text-[#FF6B4A]" />
-                    {dish.city}
-                  </span>
-                  {dish.price !== undefined && (
+                  <h1 className="text-3xl sm:text-4xl lg:text-6xl font-bold text-white tracking-tight mt-3">
+                    {dish.name}
+                  </h1>
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-zinc-300 text-base sm:text-lg mt-4">
                     <span className="flex items-center gap-2">
-                      <Euro className="w-4 h-4 text-[#FF6B4A]" />
-                      {formatEuro(dish.price)}{" "}
-                      <span className="text-sm text-zinc-500">preço médio</span>
+                      <Store className="w-4 h-4 text-[#FF6B4A]" />
+                      {restaurant ? (
+                        <Link
+                          href={`/restaurantes/${restaurant.id}`}
+                          className="underline underline-offset-4 decoration-white/30 hover:text-white hover:decoration-[#FF6B4A]"
+                        >
+                          {dish.restaurant}
+                        </Link>
+                      ) : (
+                        dish.restaurant
+                      )}
                     </span>
-                  )}
-                </div>
-
-                {dish.rating && (
-                  <div className="flex items-center gap-2 mt-4">
-                    <Star className="w-5 h-5 text-[#00E054] fill-[#00E054]" />
-                    <span className="text-xl font-bold text-white">{dish.rating.toFixed(1)}</span>
-                    <span className="text-sm text-zinc-400">/ 5.0 média da comunidade</span>
+                    <span className="flex items-center gap-2">
+                      <MapPin className="w-4 h-4 text-[#FF6B4A]" />
+                      {dish.city}
+                    </span>
+                    {dish.price !== undefined && (
+                      <span className="flex items-center gap-2">
+                        <Euro className="w-4 h-4 text-[#FF6B4A]" />
+                        {formatEuro(dish.price)}{" "}
+                        <span className="text-sm text-zinc-500">preço médio</span>
+                      </span>
+                    )}
+                    {restaurant && <OpeningBadge schedule={restaurant.schedule} />}
                   </div>
-                )}
 
-                {/* Interactive Actions */}
-                <div className="flex flex-wrap gap-3 mt-7">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      toggleWithToast(
-                        () => toggleWatched(dish.id),
-                        isWatched,
-                        "Marcado como provado.",
-                        "Removido dos provados.",
-                      )
-                    }
-                    aria-pressed={isWatched}
-                    className={`px-5 py-2.5 rounded-full text-sm font-semibold flex items-center gap-2 transition-colors cursor-pointer ${
-                      isWatched
-                        ? "bg-[#00E054] text-black"
-                        : "bg-[#242328] text-white border border-white/15 hover:border-white/30"
-                    }`}
-                  >
-                    <Eye className="w-4 h-4" />
-                    {isWatched ? "Já Provei" : "Marcar como Provado"}
-                  </button>
+                  {/* Interactive actions (need a session) */}
+                  <div className="flex flex-wrap gap-2.5 mt-7">
+                    <ActionButton
+                      active={isWatched}
+                      onClick={guarded("Inicia sessão para marcar pratos como provados.", () => {
+                        toggleWatched(dish.id);
+                        showToast(
+                          isWatched ? "Removido dos provados." : "Marcado como provado. 🎉",
+                        );
+                      })}
+                      icon={<Eye className="w-4 h-4" />}
+                      label="Marcar como provado"
+                      activeLabel="Provado"
+                      activeClass="bg-[#00E054] text-black"
+                    />
+                    {isWatched ? (
+                      <ActionButton
+                        active={wantsAgain}
+                        onClick={guarded("Inicia sessão para continuar.", () => {
+                          toggleWantToEatAgain(dish.id);
+                          showToast(
+                            wantsAgain
+                              ? "Removido de “Quero voltar a comer”."
+                              : "Guardado em “Quero voltar a comer”.",
+                          );
+                        })}
+                        icon={<RotateCcw className="w-4 h-4" />}
+                        label="Quero voltar a comer"
+                        activeLabel="Quero repetir"
+                        activeClass="bg-[#FF6B4A] text-white"
+                      />
+                    ) : (
+                      <ActionButton
+                        active={isWatchlisted}
+                        onClick={guarded("Inicia sessão para guardar pratos.", () => {
+                          toggleWatchlist(dish.id);
+                          showToast(
+                            isWatchlisted
+                              ? "Removido de “Quero provar”."
+                              : "Guardado em “Quero provar”.",
+                          );
+                        })}
+                        icon={
+                          <Bookmark className={`w-4 h-4 ${isWatchlisted ? "fill-black" : ""}`} />
+                        }
+                        label="Quero provar"
+                        activeLabel="Na lista para provar"
+                        activeClass="bg-[#40BCF4] text-black"
+                      />
+                    )}
+                    <ActionButton
+                      active={isLiked}
+                      onClick={guarded("Inicia sessão para guardar favoritos.", () => {
+                        toggleLiked(dish.id);
+                        showToast(
+                          isLiked ? "Removido dos favoritos." : "Adicionado aos favoritos.",
+                        );
+                      })}
+                      icon={<Heart className={`w-4 h-4 ${isLiked ? "fill-white" : ""}`} />}
+                      label="Favorito"
+                      activeLabel="Nos favoritos"
+                      activeClass="bg-[#FF6B4A] text-white"
+                    />
+                    <AddToListMenu dishId={dish.id} dishName={dish.name} />
+                  </div>
+                </motion.div>
 
-                  <button
-                    type="button"
-                    onClick={() =>
-                      toggleWithToast(
-                        () => toggleLiked(dish.id),
-                        isLiked,
-                        "Adicionado aos favoritos.",
-                        "Removido dos favoritos.",
-                      )
-                    }
-                    aria-pressed={isLiked}
-                    className={`px-5 py-2.5 rounded-full text-sm font-semibold flex items-center gap-2 transition-colors cursor-pointer ${
-                      isLiked
-                        ? "bg-[#FF6B4A] text-white"
-                        : "bg-[#242328] text-white border border-white/15 hover:border-white/30"
-                    }`}
-                  >
-                    <Heart className={`w-4 h-4 ${isLiked ? "fill-white" : ""}`} />
-                    {isLiked ? "Nos favoritos" : "Adicionar aos favoritos"}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      toggleWithToast(
-                        () => toggleWatchlist(dish.id),
-                        isWatchlisted,
-                        "Guardado em “Quero provar”.",
-                        "Removido de “Quero provar”.",
-                      )
-                    }
-                    aria-pressed={isWatchlisted}
-                    className={`px-5 py-2.5 rounded-full text-sm font-semibold flex items-center gap-2 transition-colors cursor-pointer ${
-                      isWatchlisted
-                        ? "bg-[#40BCF4] text-black"
-                        : "bg-[#242328] text-white border border-white/15 hover:border-white/30"
-                    }`}
-                  >
-                    <Bookmark className={`w-4 h-4 ${isWatchlisted ? "fill-black" : ""}`} />
-                    {isWatchlisted ? "Na Watchlist" : "Quero Provar"}
-                  </button>
-
-                  <AddToListMenu dishId={dish.id} dishName={dish.name} />
-                </div>
+                <motion.div
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.5, delay: 0.2 }}
+                  className="md:col-span-2 xl:col-span-1"
+                >
+                  <RatingSummary dish={dish} votes={votes} />
+                </motion.div>
               </div>
             </div>
+          </section>
 
-            {isReady && user ? (
-              <DishReviewForm
-                dish={dish}
-                isLiked={isLiked}
-                onToggleLike={() => toggleLiked(dish.id)}
-                onSubmit={handleAddReview}
-              />
-            ) : (
-              isReady && (
-                <div className="my-8 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl bg-[#242328] border border-white/10 p-6">
-                  <p className="flex items-center gap-2 text-zinc-300">
+          <div className="app-container">
+            {/* A tua experiência */}
+            <section className="py-10 border-b border-white/10" aria-labelledby="experience-title">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#FF6B4A] mb-1">
+                A tua experiência
+              </p>
+              <h2 id="experience-title" className="text-2xl font-semibold text-white mb-6">
+                {signedIn
+                  ? `O que achaste, ${identity.name.split(" ")[0]}?`
+                  : "Já provaste este prato?"}
+              </h2>
+
+              {!isReady ? null : !signedIn ? (
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-3xl bg-gradient-to-r from-[#FF6B4A]/15 to-transparent border border-[#FF6B4A]/30 p-6">
+                  <p className="flex items-center gap-3 text-zinc-200">
                     <PenLine className="w-5 h-5 text-[#FF6B4A]" />
-                    Provaste este prato? Inicia sessão para escrever uma review.
+                    Provaste este prato? Inicia sessão para escrever uma review e guardar a tua
+                    nota.
                   </p>
                   <Link
                     href={signInHref(`/pratos/${dish.id}`)}
@@ -261,22 +433,127 @@ function DishDetailContent() {
                     Iniciar sessão
                   </Link>
                 </div>
-              )
-            )}
+              ) : (
+                <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,380px)_1fr] gap-5">
+                  <div className="rounded-3xl bg-[#242328] border border-white/10 p-6 flex flex-col">
+                    <p className="text-sm font-medium text-zinc-300 mb-3">A tua nota</p>
+                    <StarRatingInput
+                      value={myRating}
+                      label="A tua nota"
+                      onChange={(value) => {
+                        rateDish(dish.id, value);
+                        showToast(
+                          value
+                            ? `Deste ${value.toFixed(1)} estrelas · ${RATING_LABELS[value]}`
+                            : "Nota removida.",
+                        );
+                      }}
+                    />
+                    <p className="text-xs text-zinc-500 mt-3">
+                      {isWatched
+                        ? "Este prato está marcado como provado no teu perfil."
+                        : "Ao dares uma nota, o prato fica marcado como provado."}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setReviewOpen(true)}
+                      className="mt-auto pt-6 self-start"
+                    >
+                      <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#FF6B4A] text-white text-sm font-semibold hover:opacity-90 cursor-pointer">
+                        <PenLine className="w-4 h-4" />
+                        {myReviews.length ? "Escrever outra review" : "Escrever review"}
+                      </span>
+                    </button>
+                  </div>
 
-            {/* Dish Reviews */}
-            <section className="py-8">
-              <h2 className="text-xl sm:text-2xl font-medium text-white mb-4">
-                Reviews ({dishReviews.length})
-              </h2>
-              {dishReviews.length === 0 ? (
-                <p className="text-zinc-400 text-sm">
-                  Ainda não existem reviews para este prato. Sê o primeiro a avaliar!
+                  <div className="space-y-4">
+                    <AnimatePresence initial={false}>
+                      {myReviews.length === 0 ? (
+                        <motion.div
+                          key="empty"
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          className="h-full min-h-[180px] rounded-3xl border border-dashed border-white/15 flex flex-col items-center justify-center text-center p-6"
+                        >
+                          <MessageSquareText className="w-8 h-8 text-zinc-500 mb-2" />
+                          <p className="text-sm text-zinc-400 max-w-sm">
+                            Ainda não escreveste uma review deste prato. Conta à comunidade como
+                            foi!
+                          </p>
+                        </motion.div>
+                      ) : (
+                        myReviews.map((review) => (
+                          <motion.div
+                            key={review.id}
+                            layout
+                            initial={{ opacity: 0, y: 12 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.97 }}
+                          >
+                            <DishReviewItem
+                              review={review}
+                              isOwn
+                              onDelete={() => {
+                                if (!window.confirm("Apagar esta review?")) return;
+                                deleteDishReview(dish.id, review.id);
+                                showToast("Review apagada.");
+                              }}
+                            />
+                          </motion.div>
+                        ))
+                      )}
+                    </AnimatePresence>
+                  </div>
+                </div>
+              )}
+            </section>
+
+            {/* Community and friends' reviews */}
+            <section className="py-10" aria-labelledby="reviews-title">
+              <div className="flex flex-wrap items-end justify-between gap-3 mb-6">
+                <h2 id="reviews-title" className="text-2xl font-semibold text-white">
+                  Reviews ({communityReviews.length})
+                </h2>
+                <div
+                  role="tablist"
+                  aria-label="Filtrar reviews"
+                  className="inline-flex p-1 rounded-full bg-black/40 border border-white/10"
+                >
+                  {(
+                    [
+                      ["all", "Todas"],
+                      ["friends", `De amigos (${friendReviews.length})`],
+                    ] as const
+                  ).map(([value, label]) => (
+                    <button
+                      key={value}
+                      type="button"
+                      role="tab"
+                      aria-selected={reviewFilter === value}
+                      onClick={() => setReviewFilter(value)}
+                      className={`px-4 py-1.5 rounded-full text-sm font-medium transition-colors cursor-pointer ${
+                        reviewFilter === value
+                          ? "bg-[#FF6B4A] text-white"
+                          : "text-zinc-300 hover:text-white"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {shownReviews.length === 0 ? (
+                <p className="text-zinc-400 text-sm rounded-2xl border border-dashed border-white/15 p-8 text-center">
+                  {reviewFilter === "friends"
+                    ? "Nenhum amigo que segues avaliou este prato ainda."
+                    : "Ainda não existem reviews para este prato. Sê o primeiro a avaliar!"}
                 </p>
               ) : (
-                <div className="space-y-6">
-                  {dishReviews.map((review) => (
-                    <ReviewCard key={review.id} review={review} />
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  {shownReviews.map((review) => (
+                    <DishReviewItem key={review.id} review={review} />
                   ))}
                 </div>
               )}
@@ -291,6 +568,24 @@ function DishDetailContent() {
             />
           )}
         </main>
+
+        <Modal
+          open={reviewOpen}
+          onClose={() => setReviewOpen(false)}
+          size="lg"
+          eyebrow="A tua experiência"
+          title={`Review · ${dish.name}`}
+          description={`${dish.restaurant} · ${dish.city}`}
+        >
+          <DishReviewForm
+            dish={dish}
+            isLiked={isLiked}
+            initialRating={myRating}
+            onToggleLike={() => toggleLiked(dish.id)}
+            onSubmit={handleAddReview}
+            onCancel={() => setReviewOpen(false)}
+          />
+        </Modal>
         <Footer />
       </div>
     </MotionProvider>

@@ -2,22 +2,30 @@
 
 import { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Search, MapPin, SlidersHorizontal } from "lucide-react";
+import { Search, MapPin, SlidersHorizontal, X } from "lucide-react";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { DishCard } from "@/components/features/home/DishCard";
 import { Reveal, StaggerGrid, StaggerItem } from "@/components/motion/Reveal";
+import { Select } from "@/components/ui/Select";
 import { ALL_DISHES, AVAILABLE_CITIES } from "@/data/catalogData";
+import { CATEGORY_LABELS } from "@/data/categoryImages";
 import type { DishCategory } from "@/types/homepage";
+
+type SortKey = "rating" | "name" | "price";
 
 const CATEGORIES: { value: "all" | DishCategory; label: string }[] = [
   { value: "all", label: "Todos" },
-  { value: "francesinha", label: "Francesinha" },
-  { value: "sushi", label: "Sushi" },
-  { value: "pizza", label: "Pizza" },
-  { value: "tradicional", label: "Tradicional" },
-  { value: "sobremesa", label: "Sobremesa" },
+  ...(Object.keys(CATEGORY_LABELS) as DishCategory[])
+    .filter((c) => ALL_DISHES.some((d) => d.category === c))
+    .map((c) => ({ value: c, label: CATEGORY_LABELS[c] })),
+];
+
+const SORT_OPTIONS: { value: SortKey; label: string }[] = [
+  { value: "rating", label: "Melhor avaliados" },
+  { value: "price", label: "Mais baratos" },
+  { value: "name", label: "Ordem alfabética" },
 ];
 
 /** Lowercase, trim and strip accents so "Évora " matches "evora". */
@@ -54,20 +62,18 @@ function DishesCatalogContent() {
   const [city, setCity] = useState(initialCity);
   const isUnknownCity = city !== "all" && !AVAILABLE_CITIES.includes(city);
   const [category, setCategory] = useState<"all" | DishCategory>("all");
-  const [sortBy, setSortBy] = useState<"rating" | "name">("rating");
+  const [sortBy, setSortBy] = useState<SortKey>("rating");
 
   const filteredDishes = useMemo(() => {
     return ALL_DISHES.filter((dish) => {
       const matchesCategory = category === "all" || dish.category === category;
       const matchesCity = city === "all" || normalizeText(dish.city) === normalizeText(city);
-      const q = query.trim().toLowerCase();
-      const matchesQuery =
-        !q || dish.name.toLowerCase().includes(q) || dish.restaurant.toLowerCase().includes(q);
+      const q = normalizeText(query);
+      const matchesQuery = !q || normalizeText(`${dish.name} ${dish.restaurant}`).includes(q);
       return matchesCategory && matchesCity && matchesQuery;
     }).sort((a, b) => {
-      if (sortBy === "rating") {
-        return (b.rating ?? 0) - (a.rating ?? 0);
-      }
+      if (sortBy === "rating") return (b.rating ?? 0) - (a.rating ?? 0);
+      if (sortBy === "price") return (a.price ?? 0) - (b.price ?? 0);
       return a.name.localeCompare(b.name);
     });
   }, [category, city, query, sortBy]);
@@ -90,9 +96,9 @@ function DishesCatalogContent() {
           </div>
         </Reveal>
 
-        {/* Interactive Filter Bar */}
-        <div className="flex flex-col lg:flex-row gap-4 mb-8 bg-[#242328] p-4 rounded-2xl border border-white/10">
-          <div className="flex-1 flex items-center gap-2.5 bg-black/40 border border-white/10 rounded-xl px-4 py-2.5">
+        {/* Search & filter bar */}
+        <div className="relative z-30 flex flex-col lg:flex-row gap-3 mb-6 bg-[#242328] p-3 rounded-2xl border border-white/10 shadow-lg">
+          <div className="flex-1 flex items-center gap-2.5 bg-black/40 border border-white/10 focus-within:border-[#FF6B4A]/70 rounded-xl px-4 py-2.5 transition-colors">
             <Search className="w-4 h-4 text-zinc-400" />
             <input
               type="text"
@@ -102,60 +108,56 @@ function DishesCatalogContent() {
               aria-label="Pesquisar prato ou restaurante"
               className="w-full bg-transparent text-sm text-white placeholder-zinc-500 focus:outline-none"
             />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                aria-label="Limpar pesquisa"
+                className="text-zinc-500 hover:text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
           </div>
 
-          <div className="flex items-center gap-2 bg-black/40 border border-white/10 rounded-xl px-3.5 py-2.5">
-            <MapPin className="w-4 h-4 text-zinc-400" />
-            <select
-              value={city}
-              onChange={(e) => setCity(e.target.value)}
-              aria-label="Filtrar por cidade"
-              className="bg-transparent text-sm text-white focus:outline-none cursor-pointer"
-            >
-              <option value="all" className="bg-[#1D1D1D]">
-                Todas as cidades
-              </option>
-              {isUnknownCity && (
-                <option value={city} className="bg-[#1D1D1D]">
-                  {city}
-                </option>
-              )}
-              {AVAILABLE_CITIES.map((c) => (
-                <option key={c} value={c} className="bg-[#1D1D1D]">
-                  {c}
-                </option>
-              ))}
-            </select>
-          </div>
+          <Select
+            label="Filtrar por cidade"
+            value={city}
+            onChange={setCity}
+            icon={<MapPin className="w-4 h-4" />}
+            className="lg:w-56"
+            options={[
+              { value: "all", label: "Todas as cidades" },
+              ...(isUnknownCity ? [{ value: city, label: city, hint: "0" }] : []),
+              ...AVAILABLE_CITIES.map((c) => ({
+                value: c,
+                label: c,
+                hint: String(ALL_DISHES.filter((d) => d.city === c).length),
+              })),
+            ]}
+          />
 
-          <div className="flex items-center gap-2 bg-black/40 border border-white/10 rounded-xl px-3.5 py-2.5">
-            <SlidersHorizontal className="w-4 h-4 text-zinc-400" />
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as "rating" | "name")}
-              aria-label="Ordenar pratos"
-              className="bg-transparent text-sm text-white focus:outline-none cursor-pointer"
-            >
-              <option value="rating" className="bg-[#1D1D1D]">
-                Melhor avaliados
-              </option>
-              <option value="name" className="bg-[#1D1D1D]">
-                Ordem alfabética
-              </option>
-            </select>
-          </div>
+          <Select
+            label="Ordenar pratos"
+            value={sortBy}
+            onChange={setSortBy}
+            icon={<SlidersHorizontal className="w-4 h-4" />}
+            className="lg:w-52"
+            options={SORT_OPTIONS}
+          />
         </div>
 
         {/* Category Pills */}
-        <div className="flex flex-wrap gap-2 mb-8">
+        <div className="flex flex-wrap gap-2 mb-8" role="group" aria-label="Tipo de comida">
           {CATEGORIES.map((cat) => (
             <button
               key={cat.value}
               type="button"
+              aria-pressed={category === cat.value}
               onClick={() => setCategory(cat.value)}
               className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
                 category === cat.value
-                  ? "bg-[#FF6B4A] text-white"
+                  ? "bg-[#FF6B4A] text-white shadow-[0_4px_18px_rgba(255,107,74,0.35)]"
                   : "bg-[#242328] text-zinc-300 hover:text-white border border-white/10"
               }`}
             >
@@ -183,7 +185,10 @@ function DishesCatalogContent() {
             </button>
           </div>
         ) : (
-          <StaggerGrid className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 lg:gap-5">
+          <StaggerGrid
+            key={`${category}-${city}-${sortBy}`}
+            className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 lg:gap-5"
+          >
             {filteredDishes.map((dish) => (
               <StaggerItem key={dish.id}>
                 <DishCard dish={dish} />

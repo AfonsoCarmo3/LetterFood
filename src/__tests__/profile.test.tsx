@@ -1,26 +1,51 @@
 import { describe, it, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import ProfilePage from "@/app/perfil/page";
 import { ProfileHeader } from "@/components/features/profile/ProfileHeader";
-import { PROFILE_STATS, RECENT_ACTIVITY_DISHES } from "@/data/profileData";
+import { getDemoSeed, PROFILE_REVIEWS } from "@/data/profileData";
 import { getDishById } from "@/data/catalogData";
 import { renderWithSession } from "@/test/renderWithSession";
 
 describe("Profile Page (/perfil) - Feature & Page Tests", () => {
-  it("renders ProfileHeader with user name, avatar initials, edit button and stats", () => {
-    render(<ProfileHeader name="Afonso" initials="JC" stats={PROFILE_STATS} />);
+  it("shows live stats: tasted dishes, reviews this year, following and followers", () => {
+    const year = new Date().getFullYear();
+    renderWithSession(<ProfileHeader name="Afonso" initials="JC" />, {
+      extraState: {
+        watchedIds: ["dish-amigos-1", "dish-amigos-2", "dish-pt-1"],
+        customReviews: {
+          "dish-amigos-1": [{ ...PROFILE_REVIEWS[0], reviewedAt: `${year}-01-10` }],
+          "dish-amigos-2": [{ ...PROFILE_REVIEWS[1], reviewedAt: `${year - 1}-05-10` }],
+        },
+        followingUserIds: ["friend-mariana", "friend-joao"],
+      },
+    });
 
     expect(screen.getByRole("heading", { name: "Afonso" })).toBeInTheDocument();
     expect(screen.getByText("JC")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Editar Perfil" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /3\s*Comidas/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /1\s*Este ano/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /2\s*A seguir/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /5\s*Seguidores/ })).toBeInTheDocument();
+  });
 
-    // Verify stats from mockup
-    expect(screen.getByText("140")).toBeInTheDocument();
-    expect(screen.getByText("Comidas")).toBeInTheDocument();
-    expect(screen.getByText("6")).toBeInTheDocument();
-    expect(screen.getByText("Este ano")).toBeInTheDocument();
-    expect(screen.getByText("A seguir")).toBeInTheDocument();
-    expect(screen.getByText("Seguidores")).toBeInTheDocument();
+  it("opens the followers pop-up with the team members and lets you follow back", () => {
+    renderWithSession(<ProfileHeader name="Afonso" />, {
+      extraState: { followingUserIds: ["friend-mariana"] },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Seguidores/ }));
+    const dialog = screen.getByRole("dialog", { name: "Seguidores" });
+    for (const name of [
+      "Mariana Esteves",
+      "Luísa Marques",
+      "Gustavo Von Hafe",
+      "Guilherme Almeida",
+      "João Carmo",
+    ]) {
+      expect(within(dialog).getByText(name)).toBeInTheDocument();
+    }
+    fireEvent.click(within(dialog).getByRole("button", { name: "Seguir João Carmo" }));
+    expect(screen.getByRole("button", { name: /2\s*A seguir/ })).toBeInTheDocument();
   });
 
   it("renders the entire ProfilePage integrated with all sections", () => {
@@ -58,10 +83,12 @@ describe("Profile Page (/perfil) - Feature & Page Tests", () => {
     ]);
   });
 
-  it("uses catalog dish ids so recent activity dishes open their detail page", () => {
-    for (const dish of RECENT_ACTIVITY_DISHES) {
-      expect(getDishById(dish.id)).toBeDefined();
+  it("seeds the demo account only with real catalog dishes", () => {
+    const seed = getDemoSeed("afonso@letterfood.pt");
+    for (const id of [...seed.watchedIds!, ...seed.likedIds!, ...seed.watchlistIds!]) {
+      expect(getDishById(id)).toBeDefined();
     }
+    expect(getDemoSeed("outra@pessoa.pt")).toEqual({});
   });
 
   it("asks visitors to sign in instead of showing the profile", () => {
@@ -75,7 +102,10 @@ describe("Profile Page (/perfil) - Feature & Page Tests", () => {
     expect(screen.getByRole("link", { name: "Desbloquear com o Pro" })).toBeInTheDocument();
     unmount();
 
-    renderWithSession(<ProfilePage />, { plan: "pro" });
+    renderWithSession(<ProfilePage />, {
+      plan: "pro",
+      extraState: { watchedIds: ["dish-amigos-1", "dish-pt-1"] },
+    });
     expect(screen.queryByRole("link", { name: "Desbloquear com o Pro" })).not.toBeInTheDocument();
     expect(screen.getByRole("list", { name: "Pratos provados por categoria" })).toBeInTheDocument();
   });

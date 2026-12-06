@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useLetterFood } from "@/context/LetterFoodContext";
 import { useToast } from "@/context/ToastContext";
 import { useIsClient } from "./useIsClient";
@@ -18,7 +18,6 @@ export function signInHref(path: string): string {
  */
 export function useAuthGuard() {
   const router = useRouter();
-  const pathname = usePathname();
   const isClient = useIsClient();
   const { user } = useLetterFood();
   const { showToast } = useToast();
@@ -27,10 +26,12 @@ export function useAuthGuard() {
     (reason = "Inicia sessão para continuar.") => {
       if (user) return true;
       showToast(reason, "info");
-      router.push(signInHref(pathname ?? "/"));
+      // Read the current URL at click time (no usePathname: keeps callers Suspense-free).
+      const here = `${window.location.pathname}${window.location.search}`;
+      router.push(signInHref(here || "/"));
       return false;
     },
-    [user, showToast, router, pathname],
+    [user, showToast, router],
   );
 
   return { user, isReady: isClient, requireAuth };

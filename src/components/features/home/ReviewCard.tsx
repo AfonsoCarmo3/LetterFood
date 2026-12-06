@@ -3,6 +3,7 @@
 import { Star, Heart, Crown } from "lucide-react";
 import { DishPoster } from "@/components/ui/DishPoster";
 import { useLetterFood } from "@/context/LetterFoodContext";
+import { useAuthGuard } from "@/hooks/useAuthGuard";
 import type { ReviewItem } from "@/types/homepage";
 
 interface ReviewCardProps {
@@ -12,6 +13,7 @@ interface ReviewCardProps {
 export function ReviewCard({ review }: ReviewCardProps) {
   const isImageRight = review.layoutVariant === "image-right";
   const { likedReviewIds, toggleReviewLike } = useLetterFood();
+  const { requireAuth } = useAuthGuard();
   const isLiked = likedReviewIds.includes(review.id);
   const displayLikes = review.likesCount + (isLiked ? 1 : 0);
 
@@ -24,6 +26,7 @@ export function ReviewCard({ review }: ReviewCardProps) {
       {/* Dish Poster Thumbnail (Letterboxd Style) */}
       <div className="w-full sm:w-[218px] flex-shrink-0 group">
         <DishPoster
+          dishId={review.dishId}
           name={review.dishName}
           restaurant={review.restaurant}
           city={review.city}
@@ -130,7 +133,9 @@ export function ReviewCard({ review }: ReviewCardProps) {
         {/* Social / Like Counter (Letterboxd Style) */}
         <button
           type="button"
-          onClick={() => toggleReviewLike(review.id)}
+          onClick={() =>
+            requireAuth("Inicia sessão para gostar de reviews.") && toggleReviewLike(review.id)
+          }
           aria-pressed={isLiked}
           className={`flex items-center gap-2 text-xs font-semibold transition-colors cursor-pointer ${
             isLiked ? "text-[#FF6B4A]" : "text-zinc-400 hover:text-white"

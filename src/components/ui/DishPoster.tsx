@@ -5,6 +5,7 @@ import { Eye, Bookmark, RotateCcw, Star } from "lucide-react";
 import { getCategoryImage } from "@/data/categoryImages";
 import { useLetterFood } from "@/context/LetterFoodContext";
 import { useToast } from "@/context/ToastContext";
+import { useAuthGuard } from "@/hooks/useAuthGuard";
 import type { DishCategory } from "@/types/homepage";
 
 interface DishPosterProps {
@@ -39,6 +40,15 @@ export function DishPoster({
     toggleWantToEatAgain,
   } = useLetterFood();
   const { showToast } = useToast();
+  const { requireAuth } = useAuthGuard();
+  /** Runs a personal action only for signed-in users (visitors go to /entrar). */
+  const guarded = (e: React.MouseEvent, action: () => void) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!dishId) return;
+    if (!requireAuth("Inicia sessão para guardar pratos.")) return;
+    action();
+  };
 
   const isWatched = dishId ? watchedIds.includes(dishId) : false;
   const isWatchlisted = dishId ? watchlistIds.includes(dishId) : false;
@@ -53,7 +63,7 @@ export function DishPoster({
     >
       {/* Category Background Image */}
       <Image
-        src={getCategoryImage(category)}
+        src={getCategoryImage(category, dishId ?? name)}
         alt={name}
         fill
         className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
@@ -67,9 +77,14 @@ export function DishPoster({
           {category}
         </span>
         {rating && (
-          <div className="flex items-center gap-1 bg-black/50 px-1.5 py-0.5 rounded border border-white/10 backdrop-blur-sm">
-            <Star className="w-3 h-3 text-[#00E054] fill-[#00E054]" />
-            <span className="text-[11px] font-semibold text-white">{rating.toFixed(1)}</span>
+          <div
+            className="flex items-center gap-1 bg-black/75 pl-1.5 pr-2 py-1 rounded-lg border border-[#00E054]/50 backdrop-blur-sm shadow-[0_0_18px_rgba(0,224,84,0.25)]"
+            aria-label={`Média ${rating.toFixed(1)} de 5`}
+          >
+            <Star className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-[#00E054] fill-[#00E054]" />
+            <span className="text-sm sm:text-[17px] leading-none font-extrabold text-white tabular-nums">
+              {rating.toFixed(1)}
+            </span>
           </div>
         )}
       </div>
@@ -95,40 +110,38 @@ export function DishPoster({
                   title="Já provei"
                   aria-label="Já provei"
                   aria-pressed="true"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    if (!dishId) return;
-                    toggleWatched(dishId);
-                    showToast(`${name} removido dos provados.`);
-                  }}
-                  className="w-8 h-8 rounded-full flex items-center justify-center transition-colors border cursor-pointer bg-[#00E054] text-black border-[#00E054]"
+                  onClick={(e) =>
+                    guarded(e, () => {
+                      toggleWatched(dishId!);
+                      showToast(`${name} removido dos provados.`);
+                    })
+                  }
+                  className="w-11 h-11 rounded-full flex items-center justify-center transition-colors border cursor-pointer bg-[#00E054] text-black border-[#00E054]"
                 >
-                  <Eye className="w-4 h-4" />
+                  <Eye className="w-5 h-5" />
                 </button>
                 <button
                   type="button"
                   title="Quero voltar a comer"
                   aria-label="Quero voltar a comer"
                   aria-pressed={wantsToEatAgain}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    if (!dishId) return;
-                    toggleWantToEatAgain(dishId);
-                    showToast(
-                      wantsToEatAgain
-                        ? `${name} removido de “Quero voltar a comer”.`
-                        : `${name} guardado em “Quero voltar a comer”.`,
-                    );
-                  }}
-                  className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors border cursor-pointer ${
+                  onClick={(e) =>
+                    guarded(e, () => {
+                      toggleWantToEatAgain(dishId!);
+                      showToast(
+                        wantsToEatAgain
+                          ? `${name} removido de “Quero voltar a comer”.`
+                          : `${name} guardado em “Quero voltar a comer”.`,
+                      );
+                    })
+                  }
+                  className={`w-11 h-11 rounded-full flex items-center justify-center transition-colors border cursor-pointer ${
                     wantsToEatAgain
                       ? "bg-[#FF6B4A] text-white border-[#FF6B4A]"
                       : "bg-white/10 hover:bg-[#FF6B4A] hover:text-white text-white border-white/20"
                   }`}
                 >
-                  <RotateCcw className="w-4 h-4" />
+                  <RotateCcw className="w-5 h-5" />
                 </button>
               </>
             ) : (
@@ -137,28 +150,27 @@ export function DishPoster({
                 title="Quero provar"
                 aria-label="Quero provar"
                 aria-pressed={isWatchlisted}
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  if (!dishId) return;
-                  toggleWatchlist(dishId);
-                  showToast(
-                    isWatchlisted
-                      ? `${name} removido de “Quero provar”.`
-                      : `${name} guardado em “Quero provar”.`,
-                  );
-                }}
-                className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors border cursor-pointer ${
+                onClick={(e) =>
+                  guarded(e, () => {
+                    toggleWatchlist(dishId!);
+                    showToast(
+                      isWatchlisted
+                        ? `${name} removido de “Quero provar”.`
+                        : `${name} guardado em “Quero provar”.`,
+                    );
+                  })
+                }
+                className={`w-11 h-11 rounded-full flex items-center justify-center transition-colors border cursor-pointer ${
                   isWatchlisted
                     ? "bg-[#40BCF4] text-black border-[#40BCF4]"
                     : "bg-white/10 hover:bg-[#40BCF4] hover:text-black text-white border-white/20"
                 }`}
               >
-                <Bookmark className={`w-4 h-4 ${isWatchlisted ? "fill-black" : ""}`} />
+                <Bookmark className={`w-5 h-5 ${isWatchlisted ? "fill-black" : ""}`} />
               </button>
             )}
           </div>
-          <span className="text-[10px] font-medium text-zinc-200">
+          <span className="text-[11px] font-semibold text-zinc-100 px-2 text-center">
             {isWatched
               ? wantsToEatAgain
                 ? "Quero voltar a comer"

@@ -34,7 +34,7 @@ describe("Own lists", () => {
     fireEvent.click(within(dialog).getByLabelText(/Francesinha Especial/));
     fireEvent.click(within(dialog).getByRole("button", { name: "Criar lista" }));
 
-    expect(screen.getByRole("link", { name: /Tascas de Braga/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Abrir lista Tascas de Braga/ })).toBeInTheDocument();
     expect(screen.getByText("Lista “Tascas de Braga” criada.")).toBeInTheDocument();
   });
 

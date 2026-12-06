@@ -4,19 +4,10 @@ import Link from "next/link";
 import { Crown, Lock } from "lucide-react";
 import { Reveal } from "@/components/motion/Reveal";
 import { ALL_DISHES } from "@/data/catalogData";
-import { PROFILE_REVIEWS } from "@/data/profileData";
+import { CATEGORY_LABELS } from "@/data/categoryImages";
 import { useLetterFood } from "@/context/LetterFoodContext";
 import { useIsClient } from "@/hooks/useIsClient";
 import { formatEuro } from "@/services/checkout/pricing";
-
-const CATEGORY_LABELS: Record<string, string> = {
-  francesinha: "Francesinha",
-  sushi: "Sushi",
-  pizza: "Pizza",
-  tradicional: "Tradicional",
-  sobremesa: "Sobremesa",
-  hamburguer: "Hambúrguer",
-};
 
 interface BarDatum {
   label: string;
@@ -77,13 +68,13 @@ function StatTile({ label, value, hint }: { label: string; value: string; hint?:
 /** Profile statistics: summary for everyone, detailed charts for Pro (plan benefit). */
 export function ProfileStatsSection() {
   const isClient = useIsClient();
-  const { watchedIds, customReviews, selectedPlan } = useLetterFood();
+  const { watchedIds, ratings, selectedPlan } = useLetterFood();
   if (!isClient) return null;
 
   const tried = ALL_DISHES.filter((d) => watchedIds.includes(d.id));
-  const ratings = [...Object.values(customReviews).flat(), ...PROFILE_REVIEWS].map((r) => r.rating);
-  const averageRating = ratings.length
-    ? (ratings.reduce((sum, r) => sum + r, 0) / ratings.length).toFixed(1)
+  const given = Object.values(ratings);
+  const averageRating = given.length
+    ? (given.reduce((sum, r) => sum + r, 0) / given.length).toFixed(1)
     : "–";
   const spent = tried.reduce((sum, d) => sum + (d.price ?? 0), 0);
   const isPro = selectedPlan === "pro";
@@ -109,7 +100,7 @@ export function ProfileStatsSection() {
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
           <StatTile label="Pratos provados" value={String(tried.length)} />
-          <StatTile label="Reviews escritas" value={String(ratings.length)} />
+          <StatTile label="Pratos avaliados" value={String(given.length)} />
           <StatTile label="Nota média dada" value={averageRating} hint="em 5 estrelas" />
           <StatTile
             label="Gasto estimado"
@@ -128,7 +119,7 @@ export function ProfileStatsSection() {
             <BarList
               title="Pratos provados por categoria"
               unit="pratos"
-              data={countBy(tried, (d) => CATEGORY_LABELS[d.category] ?? d.category)}
+              data={countBy(tried, (d) => CATEGORY_LABELS[d.category])}
             />
             <BarList
               title="Pratos provados por cidade"

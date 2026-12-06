@@ -6,6 +6,7 @@ import { CalendarPlus, Check, Clock, MapPin, Star, UserPlus } from "lucide-react
 import { TiltCard } from "@/components/motion/TiltCard";
 import { getCategoryImage } from "@/data/categoryImages";
 import type { RestaurantItem } from "@/data/catalogData";
+import { OpeningBadge } from "./OpeningBadge";
 
 interface RestaurantCardProps {
   restaurant: RestaurantItem;
@@ -26,7 +27,7 @@ export function RestaurantCard({
         <TiltCard>
           <div className="relative h-44 overflow-hidden">
             <Image
-              src={getCategoryImage(restaurant.category)}
+              src={getCategoryImage(restaurant.category, restaurant.id)}
               alt=""
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
@@ -38,8 +39,11 @@ export function RestaurantCard({
                 <Star className="w-3.5 h-3.5 text-[#00E054] fill-[#00E054]" />
                 {restaurant.rating.toFixed(1)}
               </span>
-              <span className="text-xs font-semibold px-2 py-1 rounded-md bg-black/60 backdrop-blur-sm text-zinc-200">
-                {restaurant.priceRange}
+              <span className="flex items-center gap-1.5">
+                <OpeningBadge schedule={restaurant.schedule} />
+                <span className="text-xs font-semibold px-2 py-1 rounded-md bg-black/60 backdrop-blur-sm text-zinc-200">
+                  {restaurant.priceRange}
+                </span>
               </span>
             </div>
             <div className="absolute bottom-3 left-4 right-4">

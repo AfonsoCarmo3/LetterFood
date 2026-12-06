@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Search } from "lucide-react";
 import { ScrollHeader } from "@/components/motion/ScrollHeader";
 import { UserMenu } from "./UserMenu";
+import { NavLinks } from "./NavLinks";
 import type { NavLinkItem } from "@/types/homepage";
 
 interface NavbarProps {
@@ -40,17 +41,7 @@ export function Navbar({ navLinks = DEFAULT_NAV_LINKS, userName, userInitials }:
 
         {/* Navigation & User Profile */}
         <div className="flex items-center gap-4 lg:gap-8">
-          <nav className="flex items-center gap-4 lg:gap-7" aria-label="Menu Principal">
-            {navLinks.map((link, index) => (
-              <Link
-                key={`${link.label}-${index}`}
-                href={link.href}
-                className="text-xs sm:text-sm lg:text-[15px] font-semibold tracking-wider text-zinc-300 hover:text-white transition-colors duration-150 uppercase"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </nav>
+          <NavLinks links={navLinks} />
 
           {/* Search Icon */}
           <Link

@@ -11,6 +11,7 @@ import { Footer } from "@/components/layout/Footer";
 import { DishSection } from "@/components/features/home/DishSection";
 import { LatestReviewsSection } from "@/components/features/home/LatestReviewsSection";
 import { ReservationModal } from "@/components/features/restaurants/ReservationModal";
+import { OpeningBadge } from "@/components/features/restaurants/OpeningBadge";
 import { getCategoryImage } from "@/data/categoryImages";
 import {
   ALL_REVIEWS,
@@ -79,7 +80,7 @@ function RestaurantDetailContent() {
           {/* Cover */}
           <div className="relative h-[280px] lg:h-[360px] overflow-hidden">
             <Image
-              src={getCategoryImage(restaurant.category)}
+              src={getCategoryImage(restaurant.category, restaurant.id)}
               alt=""
               fill
               priority
@@ -111,6 +112,7 @@ function RestaurantDetailContent() {
                       <span>{restaurant.priceRange}</span>
                       <span>{restaurant.city}</span>
                       <span>{restaurant.dishesCount} pratos</span>
+                      <OpeningBadge schedule={restaurant.schedule} />
                     </p>
                   </div>
                   <div className="flex items-center gap-2">

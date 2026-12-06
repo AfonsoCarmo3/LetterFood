@@ -1,5 +1,12 @@
 export type DishCategory =
-  "francesinha" | "sushi" | "pizza" | "tradicional" | "sobremesa" | "hamburguer";
+  | "francesinha"
+  | "sushi"
+  | "pizza"
+  | "tradicional"
+  | "sobremesa"
+  | "hamburguer"
+  | "carne"
+  | "marisco";
 
 export interface DishAuthor {
   name: string;
@@ -23,6 +30,8 @@ export interface DishItem {
 
 export interface ReviewItem {
   id: string;
+  /** Catalog dish the review is about. */
+  dishId?: string;
   dishName: string;
   restaurant: string;
   city: string;
@@ -50,9 +59,10 @@ export interface NavLinkItem {
 export interface CommunityListItem {
   id: string;
   title: string;
+  description: string;
   authorName: string;
   authorInitials: string;
-  dishesCount: number;
   likesCount: number;
-  categories: [DishCategory, DishCategory, DishCategory];
+  /** Catalog dish ids; shown ranked by rating. */
+  dishIds: string[];
 }
