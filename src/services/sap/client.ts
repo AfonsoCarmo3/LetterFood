@@ -22,7 +22,7 @@ export class SapClient implements ISapService {
     });
   }
 
-  private async fetchCsrfToken(): Promise<{ token: string; cookies: string[] }> {
+  private async fetchCsrfToken(): Promise<{ token: string; cookie: string }> {
     const response = await this.api.get("/sap/opu/odata/sap/MD_BUSINESSPARTNER_SRV/", {
       headers: {
         "X-CSRF-Token": "fetch",
@@ -30,17 +30,15 @@ export class SapClient implements ISapService {
     });
 
     const token = (response.headers["x-csrf-token"] as string) || "";
-    const cookiesHeader = response.headers["set-cookie"];
-    const cookies = Array.isArray(cookiesHeader)
-      ? cookiesHeader
-      : cookiesHeader
-        ? [cookiesHeader]
-        : [];
+    const setCookie = response.headers["set-cookie"];
+    const rawCookies = Array.isArray(setCookie) ? setCookie : setCookie ? [setCookie] : [];
+    // Só name=value; os atributos (Path, HttpOnly, ...) não podem ir no header Cookie.
+    const cookies = rawCookies.map((c) => c.split(";")[0].trim());
 
     this.csrfToken = token;
     this.sessionCookies = cookies;
 
-    return { token, cookies };
+    return { token, cookie: cookies.join("; ") };
   }
 
   async getProducts(): Promise<SapProductItem[]> {
@@ -57,8 +55,12 @@ export class SapClient implements ISapService {
 
   async getCustomerByVat(vat: string): Promise<SapBusinessPartnerPayload | null> {
     try {
+      const safeVat = vat.replace(/'/g, "''");
       const response = await this.api.get(
-        `/sap/opu/odata/sap/MD_BUSINESSPARTNER_SRV/I_BusinessPartner?$filter=SearchTerm1 eq '${vat}'&$format=json&$top=1`,
+        "/sap/opu/odata/sap/MD_BUSINESSPARTNER_SRV/I_BusinessPartner",
+        {
+          params: { $filter: `SearchTerm1 eq '${safeVat}'`, $format: "json", $top: 1 },
+        },
       );
       const results = response.data?.d?.results;
       if (results && results.length > 0) {
@@ -70,28 +72,61 @@ export class SapClient implements ISapService {
     }
   }
 
+  /**
+   * Fluxo draft do MD_BUSINESSPARTNER_SRV:
+   * 1) POST C_BusinessPartner (rascunho + papel FLCU01 em deep insert)
+   * 2) C_BusinessPartnerPreparation
+   * 3) C_BusinessPartnerActivation -> devolve o BusinessPartner definitivo
+   * Todos com o mesmo token CSRF e cookies de sessão.
+   */
   async createCustomer(
     data: SapBusinessPartnerPayload,
   ): Promise<{ success: boolean; sapId?: string; error?: string }> {
+    const base = "/sap/opu/odata/sap/MD_BUSINESSPARTNER_SRV";
     try {
-      const { token, cookies } = await this.fetchCsrfToken();
+      const { token, cookie } = await this.fetchCsrfToken();
+      const headers = {
+        "X-CSRF-Token": token,
+        Cookie: cookie,
+        "Content-Type": "application/json",
+      };
 
-      const response = await this.api.post(
-        "/sap/opu/odata/sap/MD_BUSINESSPARTNER_SRV/C_BusinessPartner",
-        data,
-        {
-          headers: {
-            "X-CSRF-Token": token,
-            Cookie: cookies.join("; "),
-            "Content-Type": "application/json",
-          },
-        },
-      );
+      const body = {
+        ...data,
+        to_BusinessPartnerRole: [{ BusinessPartnerRole: "FLCU01" }],
+      };
+      const draft = await this.api.post(`${base}/C_BusinessPartner`, body, { headers });
+      const draftUuid = draft.data?.d?.DraftUUID as string | undefined;
+      if (!draftUuid) {
+        return { success: false, error: "SAP não devolveu o DraftUUID do rascunho" };
+      }
 
-      const sapId = response.data?.d?.BusinessPartner;
+      const key = {
+        BusinessPartner: "''",
+        DraftUUID: `guid'${draftUuid}'`,
+        IsActiveEntity: "false",
+      };
+      const query = Object.entries(key)
+        .map(([k, v]) => `${k}=${v}`)
+        .join("&");
+
+      await this.api.post(`${base}/C_BusinessPartnerPreparation?${query}`, null, { headers });
+      const activation = await this.api.post(`${base}/C_BusinessPartnerActivation?${query}`, null, {
+        headers,
+      });
+
+      const result = activation.data?.d;
+      const sapId = result?.BusinessPartner ?? result?.C_BusinessPartnerActivation?.BusinessPartner;
+      if (!sapId) {
+        return { success: false, error: "Ativação concluída sem número de Business Partner" };
+      }
       return { success: true, sapId };
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Erro na comunicação SAP";
+      const sapMessage = (
+        err as { response?: { data?: { error?: { message?: { value?: string } } } } }
+      )?.response?.data?.error?.message?.value;
+      const message =
+        sapMessage ?? (err instanceof Error ? err.message : "Erro na comunicação SAP");
       return { success: false, error: message };
     }
   }
