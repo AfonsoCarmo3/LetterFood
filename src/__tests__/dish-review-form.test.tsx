@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { DishReviewForm } from "@/components/features/dishes/DishReviewForm";
+import { toIsoDate } from "@/components/ui/DatePicker";
 import type { DishItem } from "@/types/homepage";
 
 const dish: DishItem = {
@@ -27,9 +28,12 @@ describe("DishReviewForm", () => {
       />,
     );
 
-    fireEvent.change(screen.getByLabelText("Data em que comeste o prato"), {
-      target: { value: "2026-12-05" },
-    });
+    // LetterFood calendar instead of the browser's date picker.
+    fireEvent.click(screen.getByRole("button", { name: /^Data em que comeste o prato:/ }));
+    expect(screen.getByRole("dialog", { name: "Data em que comeste o prato" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Ontem" }));
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
     fireEvent.change(screen.getByLabelText("Título da review"), {
       target: { value: "Fresco e muito bem preparado" },
     });
@@ -56,7 +60,7 @@ describe("DishReviewForm", () => {
       title: "Fresco e muito bem preparado",
       content: "O arroz estava no ponto e o peixe era fresco.",
       rating: 3,
-      reviewedAt: "2026-12-05",
+      reviewedAt: toIsoDate(yesterday),
       wasRepeat: true,
       tags: ["sushi"],
     });

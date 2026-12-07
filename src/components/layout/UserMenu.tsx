@@ -3,7 +3,16 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bookmark, CalendarDays, ChevronDown, Crown, LogIn, LogOut, User } from "lucide-react";
+import {
+  Bookmark,
+  CalendarDays,
+  ChevronDown,
+  Crown,
+  LogIn,
+  LogOut,
+  Stamp,
+  User,
+} from "lucide-react";
 import { useLetterFood } from "@/context/LetterFoodContext";
 import { useIsClient } from "@/hooks/useIsClient";
 import { useToast } from "@/context/ToastContext";
@@ -102,6 +111,14 @@ export function UserMenu({ userName, userInitials }: UserMenuProps) {
           </div>
           <Link href="/perfil" role="menuitem" className={itemClass} onClick={() => setOpen(false)}>
             <User className="w-4 h-4" /> O meu perfil
+          </Link>
+          <Link
+            href="/passaporte"
+            role="menuitem"
+            className={itemClass}
+            onClick={() => setOpen(false)}
+          >
+            <Stamp className="w-4 h-4" /> O meu passaporte
           </Link>
           <Link
             href="/perfil/quero-provar"

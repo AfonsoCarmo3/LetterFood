@@ -1,9 +1,9 @@
 "use client";
 
-import { useRef } from "react";
+import { Children, useRef } from "react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import type { ReactNode } from "react";
-import { MOTION_DURATION, MOTION_EASE, MOTION_VIEWPORT, STAGGER_DELAY } from "./tokens";
+import { MOTION_DURATION, MOTION_EASE, STAGGER_DELAY } from "./tokens";
 
 interface RevealProps {
   children: ReactNode;
@@ -18,7 +18,7 @@ export function Reveal({ children, delay = 0, className = "" }: RevealProps) {
     <motion.div
       initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={MOTION_VIEWPORT}
+      viewport={{ once: true, amount: "some" }}
       transition={{
         duration: MOTION_DURATION.normal,
         delay,
@@ -30,6 +30,8 @@ export function Reveal({ children, delay = 0, className = "" }: RevealProps) {
     </motion.div>
   );
 }
+
+const GRID_VIEWPORT = { once: true, amount: 0 } as const;
 
 interface StaggerGridProps {
   children: ReactNode;
@@ -44,7 +46,11 @@ interface StaggerGridProps {
 export function StaggerGrid({ children, className = "" }: StaggerGridProps) {
   const shouldReduceMotion = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, MOTION_VIEWPORT);
+  // Any visible pixel starts the animation: a tall grid (60+ dishes) never has
+  // 15% of its height on screen, which left the page empty until scrolling.
+  const inView = useInView(ref, GRID_VIEWPORT);
+  // Long lists stagger faster so the last cards don't lag seconds behind.
+  const stagger = Math.min(STAGGER_DELAY, 0.9 / Math.max(Children.count(children), 1));
 
   return (
     <motion.div
@@ -55,7 +61,7 @@ export function StaggerGrid({ children, className = "" }: StaggerGridProps) {
         hidden: {},
         visible: {
           transition: {
-            staggerChildren: STAGGER_DELAY,
+            staggerChildren: stagger,
           },
         },
       }}

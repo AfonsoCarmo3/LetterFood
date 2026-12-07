@@ -117,9 +117,7 @@ export function StarRatingInput({
                   className="absolute inset-y-0 left-0 overflow-hidden transition-[width] duration-100"
                   style={{ width: `${fill * 100}%` }}
                 >
-                  <Star
-                    className={`${box} fill-[#00E054] text-[#00E054] drop-shadow-[0_0_8px_rgba(0,224,84,0.45)]`}
-                  />
+                  <Star className={`${box} fill-[#00E054] text-[#00E054]`} />
                 </span>
               </motion.span>
               {/* Two hit areas per star: left half = .5, right half = whole star. */}
@@ -130,7 +128,7 @@ export function StarRatingInput({
                 onFocus={() => setHover(star - 0.5)}
                 onBlur={() => setHover(null)}
                 onClick={() => select(star - 0.5)}
-                className="absolute inset-y-0 left-0 w-1/2 cursor-pointer rounded-l focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00E054]"
+                className="absolute inset-y-0 left-0 w-1/2 cursor-pointer bg-transparent [-webkit-tap-highlight-color:transparent] outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00E054]"
               />
               <button
                 type="button"
@@ -140,20 +138,27 @@ export function StarRatingInput({
                 onFocus={() => setHover(star)}
                 onBlur={() => setHover(null)}
                 onClick={() => select(star)}
-                className="absolute inset-y-0 right-0 w-1/2 cursor-pointer rounded-r focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00E054]"
+                className="absolute inset-y-0 right-0 w-1/2 cursor-pointer bg-transparent [-webkit-tap-highlight-color:transparent] outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00E054]"
               />
             </span>
           );
         })}
-        {showLabel && (
-          <span
-            className="ml-3 text-sm font-semibold text-[#00E054] min-w-[7rem]"
-            aria-live="polite"
-          >
-            {shown > 0 ? `${shown.toFixed(1)} · ${RATING_LABELS[shown]}` : ""}
-          </span>
-        )}
       </div>
+      {/* Fixed-height line under the stars: long words never push the stars around. */}
+      {showLabel && (
+        <span
+          className="h-5 text-sm font-semibold whitespace-nowrap text-[#00E054]"
+          aria-live="polite"
+        >
+          {shown > 0 ? (
+            <>
+              {shown.toFixed(1)} <span className="text-zinc-500">·</span> {RATING_LABELS[shown]}
+            </>
+          ) : (
+            <span className="font-normal text-zinc-500">Passa o rato para escolher</span>
+          )}
+        </span>
+      )}
     </div>
   );
 }

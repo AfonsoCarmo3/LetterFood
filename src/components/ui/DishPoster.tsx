@@ -2,11 +2,16 @@
 
 import Image from "next/image";
 import { Eye, Bookmark, RotateCcw, Star } from "lucide-react";
-import { getCategoryImage } from "@/data/categoryImages";
+import { getDishImage } from "@/data/dishImages";
 import { useLetterFood } from "@/context/LetterFoodContext";
 import { useToast } from "@/context/ToastContext";
 import { useAuthGuard } from "@/hooks/useAuthGuard";
 import type { DishCategory } from "@/types/homepage";
+
+/** "12 €" or "11,50 €". */
+function formatPrice(value: number): string {
+  return `${Number.isInteger(value) ? value : value.toFixed(2).replace(".", ",")} €`;
+}
 
 interface DishPosterProps {
   dishId?: string;
@@ -16,6 +21,8 @@ interface DishPosterProps {
   category: DishCategory;
   gradient?: string;
   rating?: number;
+  /** Average price, shown discreetly next to the city (catalogue). */
+  price?: number;
   showActionsOnHover?: boolean;
   className?: string;
 }
@@ -28,6 +35,7 @@ export function DishPoster({
   category,
   gradient = "from-[#2A313A] via-[#1B2127] to-[#11161B]",
   rating,
+  price,
   showActionsOnHover = true,
   className = "",
 }: DishPosterProps) {
@@ -63,7 +71,7 @@ export function DishPoster({
     >
       {/* Category Background Image */}
       <Image
-        src={getCategoryImage(category, dishId ?? name)}
+        src={getDishImage({ name, category, id: dishId })}
         alt={name}
         fill
         className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
@@ -94,9 +102,24 @@ export function DishPoster({
         <h4 className="text-sm sm:text-base font-bold text-white tracking-tight line-clamp-2 leading-snug group-hover:text-[#FF6B4A] transition-colors">
           {name}
         </h4>
-        <p className="text-[11px] sm:text-xs text-zinc-400 font-normal mt-0.5 truncate">
-          {restaurant} &middot; <span className="text-zinc-500">{city}</span>
-        </p>
+        {price !== undefined ? (
+          <>
+            <p className="text-[11px] sm:text-xs text-zinc-400 font-normal mt-0.5 truncate">
+              {restaurant}
+            </p>
+            <p className="text-[11px] sm:text-xs font-normal truncate">
+              <span className="text-zinc-400">{city}</span>
+              <span className="text-zinc-300/60" title="Preço médio">
+                {" "}
+                &middot; ≈ {formatPrice(price)}
+              </span>
+            </p>
+          </>
+        ) : (
+          <p className="text-[11px] sm:text-xs text-zinc-400 font-normal mt-0.5 truncate">
+            {restaurant} &middot; <span className="text-zinc-500">{city}</span>
+          </p>
+        )}
       </div>
 
       {/* Letterboxd Action Overlay (Appears on card hover) */}

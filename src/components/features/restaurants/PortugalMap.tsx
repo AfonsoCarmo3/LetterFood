@@ -3,7 +3,7 @@
 import type { RestaurantItem } from "@/data/catalogData";
 
 /**
- * Schematic map of mainland Portugal with one pin per city (size = number of
+ * Schematic map of Portugal (islands in insets) with one pin per city (size = number of
  * partner restaurants). Equirectangular projection, x scaled by cos(39.5°).
  * Clicking a pin selects that city; clicking it again clears the filter.
  */
@@ -65,6 +65,18 @@ const OUTLINE_PATH =
     return `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
   }).join(" ") + " Z";
 
+/** The islands are drawn in small boxes over the ocean, west of the Alentejo coast. */
+const ISLAND_INSETS = [
+  { name: "Açores", minLng: -32, maxLng: -20, box: { x: 4, y: 392, w: 50, h: 60 } },
+  { name: "Madeira", minLng: -20, maxLng: -14, box: { x: 4, y: 462, w: 50, h: 60 } },
+];
+
+function placePin(lng: number, lat: number) {
+  const inset = ISLAND_INSETS.find((i) => lng >= i.minLng && lng < i.maxLng);
+  if (!inset) return project(lng, lat);
+  return { x: inset.box.x + inset.box.w / 2, y: inset.box.y + inset.box.h / 2 + 6 };
+}
+
 interface CityPin {
   city: string;
   count: number;
@@ -78,7 +90,7 @@ function toCityPins(restaurants: RestaurantItem[]): CityPin[] {
   return [...byCity.entries()].map(([city, items]) => {
     const lat = items.reduce((s, r) => s + r.lat, 0) / items.length;
     const lng = items.reduce((s, r) => s + r.lng, 0) / items.length;
-    return { city, count: items.length, ...project(lng, lat) };
+    return { city, count: items.length, ...placePin(lng, lat) };
   });
 }
 
@@ -105,6 +117,27 @@ export function PortugalMap({ restaurants, selectedCity, onSelectCity }: Portuga
         aria-label="Mapa esquemático de Portugal com restaurantes por cidade"
       >
         <path d={OUTLINE_PATH} className="fill-white/5 stroke-white/25" strokeWidth={1.5} />
+        {ISLAND_INSETS.map(({ name, box }) => (
+          <g key={name} aria-hidden="true">
+            <rect
+              x={box.x}
+              y={box.y}
+              width={box.w}
+              height={box.h}
+              rx={8}
+              className="fill-white/[0.03] stroke-white/20"
+              strokeDasharray="3 3"
+            />
+            <text
+              x={box.x + box.w / 2}
+              y={box.y + 12}
+              textAnchor="middle"
+              className="fill-zinc-500 text-[9px] font-semibold uppercase tracking-wider"
+            >
+              {name}
+            </text>
+          </g>
+        ))}
         {pins.map((pin) => {
           const selected = selectedCity === pin.city;
           const radius = 5 + pin.count * 1.5;

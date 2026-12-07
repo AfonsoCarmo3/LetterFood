@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { CalendarPlus, Check, Clock, MapPin, Star, UserPlus } from "lucide-react";
 import { TiltCard } from "@/components/motion/TiltCard";
-import { getCategoryImage } from "@/data/categoryImages";
+import { getRestaurantImage } from "@/data/catalogData";
 import type { RestaurantItem } from "@/data/catalogData";
 import { OpeningBadge } from "./OpeningBadge";
 
@@ -27,7 +27,7 @@ export function RestaurantCard({
         <TiltCard>
           <div className="relative h-44 overflow-hidden">
             <Image
-              src={getCategoryImage(restaurant.category, restaurant.id)}
+              src={getRestaurantImage(restaurant)}
               alt=""
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"

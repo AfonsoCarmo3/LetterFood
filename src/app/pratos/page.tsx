@@ -191,7 +191,7 @@ function DishesCatalogContent() {
           >
             {filteredDishes.map((dish) => (
               <StaggerItem key={dish.id}>
-                <DishCard dish={dish} />
+                <DishCard dish={dish} showAuthor={false} showPrice />
               </StaggerItem>
             ))}
           </StaggerGrid>

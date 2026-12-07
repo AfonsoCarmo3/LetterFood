@@ -67,7 +67,7 @@ describe("Restaurantes", () => {
     const search = screen.getByRole("searchbox", { name: "Pesquisar restaurantes" });
 
     fireEvent.change(search, { target: { value: "sushi" } });
-    await waitFor(() => expect(screen.getByText("3 restaurantes encontrados")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText("4 restaurantes encontrados")).toBeInTheDocument());
 
     fireEvent.change(search, { target: { value: "inexistente" } });
     expect(

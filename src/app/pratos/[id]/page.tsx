@@ -38,33 +38,20 @@ import {
   getReviewsForDish,
   getSimilarDishes,
 } from "@/data/catalogData";
-import { CATEGORY_LABELS, getCategoryImage } from "@/data/categoryImages";
+import { CATEGORY_LABELS } from "@/data/categoryImages";
+import { getDishImage } from "@/data/dishImages";
 import { getFriendByName } from "@/data/friends";
 import { useToast } from "@/context/ToastContext";
 import { useAuthGuard, signInHref } from "@/hooks/useAuthGuard";
 import { useProfileIdentity } from "@/hooks/useProfileIdentity";
 import { formatEuro } from "@/services/checkout/pricing";
 import { useLetterFood } from "@/context/LetterFoodContext";
-import type { DishItem, ReviewItem } from "@/types/homepage";
+import type { ReviewItem } from "@/types/homepage";
+import { communityRating, type CommunityRating } from "@/lib/ratings";
 
 /** Unique id for a review written in the app (called from event handlers only). */
 function newReviewId(dishId: string): string {
   return `custom-${dishId}-${Date.now().toString(36)}`;
-}
-
-function hash(value: string): number {
-  let h = 0;
-  for (let i = 0; i < value.length; i++) h = (h * 31 + value.charCodeAt(i)) >>> 0;
-  return h;
-}
-
-/** Community vote distribution (5★ → 1★), consistent with the dish's average. */
-function ratingDistribution(dish: DishItem, extraVotes: number): number[] {
-  const mean = dish.rating ?? 4;
-  const total = 40 + (hash(dish.id) % 160) + extraVotes;
-  const weights = [5, 4, 3, 2, 1].map((k) => Math.exp(-((k - mean) ** 2) / 0.9));
-  const sum = weights.reduce((a, b) => a + b, 0);
-  return weights.map((w) => Math.round((w / sum) * total));
 }
 
 interface ActionButtonProps {
@@ -112,42 +99,66 @@ function ActionButton({
   );
 }
 
-function RatingSummary({ dish, votes }: { dish: DishItem; votes: number[] }) {
-  const total = votes.reduce((a, b) => a + b, 0);
-  const max = Math.max(...votes, 1);
+function RatingSummary({ rating }: { rating: CommunityRating }) {
+  const { votes, total, average, userBucket } = rating;
   return (
     <div className="rounded-3xl bg-black/35 backdrop-blur-md border border-white/10 p-5 sm:p-6">
       <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-400">
         Média da comunidade
       </p>
       <div className="flex items-end gap-3 mt-2">
-        <span className="text-6xl font-extrabold text-white leading-none tabular-nums">
-          {dish.rating?.toFixed(1) ?? "–"}
-        </span>
+        <motion.span
+          key={average?.toFixed(2)}
+          initial={{ opacity: 0.4, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="text-6xl font-extrabold text-white leading-none tabular-nums"
+        >
+          {average !== null ? average.toFixed(1) : "–"}
+        </motion.span>
         <div className="pb-1">
-          <StarDisplay value={dish.rating ?? 0} size="md" />
-          <p className="text-xs text-zinc-400 mt-1">{total} avaliações</p>
+          <StarDisplay value={average !== null ? Math.round(average * 2) / 2 : 0} size="md" />
+          <p className="text-xs text-zinc-400 mt-1">
+            {total} {total === 1 ? "avaliação" : "avaliações"}
+          </p>
         </div>
       </div>
       <ul className="mt-5 space-y-1.5" aria-label="Distribuição das avaliações">
-        {votes.map((count, i) => (
-          <li key={5 - i} className="grid grid-cols-[28px_1fr_36px] items-center gap-2 text-xs">
-            <span className="flex items-center gap-0.5 text-zinc-300">
-              {5 - i}
-              <Star className="w-3 h-3 fill-[#00E054] text-[#00E054]" />
-            </span>
-            <span className="h-2 rounded-full bg-white/5 overflow-hidden">
-              <motion.span
-                initial={{ width: 0 }}
-                animate={{ width: `${(count / max) * 100}%` }}
-                transition={{ duration: 0.8, delay: 0.15 + i * 0.07, ease: "easeOut" }}
-                className="block h-full rounded-full bg-gradient-to-r from-[#00E054] to-[#7CF5A8]"
-              />
-            </span>
-            <span className="text-right text-zinc-400 tabular-nums">{count}</span>
-          </li>
-        ))}
+        {[5, 4, 3, 2, 1].map((star, i) => {
+          const count = votes[star - 1];
+          const share = total ? (count / total) * 100 : 0;
+          const mine = userBucket === star;
+          return (
+            <li
+              key={star}
+              className="grid grid-cols-[28px_1fr_64px] items-center gap-2 text-xs"
+              aria-label={`${star} estrelas: ${count} votos (${Math.round(share)}%)${mine ? ", inclui o teu" : ""}`}
+            >
+              <span className="flex items-center gap-0.5 text-zinc-300">
+                {star}
+                <Star className="w-3 h-3 fill-[#00E054] text-[#00E054]" />
+              </span>
+              <span className="h-2 rounded-full bg-white/5 overflow-hidden">
+                <motion.span
+                  initial={{ width: 0 }}
+                  animate={{ width: `${share}%` }}
+                  transition={{ duration: 0.7, delay: 0.1 + i * 0.06, ease: "easeOut" }}
+                  className={`block h-full rounded-full bg-gradient-to-r ${
+                    mine ? "from-[#FF6B4A] to-[#FFB199]" : "from-[#00E054] to-[#7CF5A8]"
+                  }`}
+                />
+              </span>
+              <span className="text-right text-zinc-400 tabular-nums">
+                {count} <span className="text-zinc-600">· {Math.round(share)}%</span>
+              </span>
+            </li>
+          );
+        })}
       </ul>
+      {userBucket !== null && (
+        <p className="mt-3 text-[11px] text-zinc-500 flex items-center gap-1.5">
+          <span className="w-2 h-2 rounded-full bg-[#FF6B4A]" /> Inclui a tua nota
+        </p>
+      )}
     </div>
   );
 }
@@ -210,10 +221,10 @@ function DishDetailContent() {
     return friend && followingUserIds.includes(friend.id);
   });
   const shownReviews: ReviewItem[] = reviewFilter === "friends" ? friendReviews : communityReviews;
-  const votes = ratingDistribution(dish, communityReviews.length + myReviews.length);
+  const community = communityRating(dish, myRating);
   const restaurant = getRestaurantForDish(dish);
   const similarDishes = getSimilarDishes(dish);
-  const image = getCategoryImage(dish.category, dish.id);
+  const image = getDishImage(dish);
 
   /** Personal actions need a session; visitors are sent to /entrar and come back. */
   const guarded = (reason: string, action: () => void) => () => {
@@ -281,7 +292,7 @@ function DishDetailContent() {
                       city={dish.city}
                       category={dish.category}
                       gradient={dish.gradient}
-                      rating={dish.rating}
+                      rating={community.average ?? undefined}
                       showActionsOnHover={false}
                       className="shadow-[0_30px_60px_rgba(0,0,0,0.55)]"
                     />
@@ -401,7 +412,7 @@ function DishDetailContent() {
                   transition={{ duration: 0.5, delay: 0.2 }}
                   className="md:col-span-2 xl:col-span-1"
                 >
-                  <RatingSummary dish={dish} votes={votes} />
+                  <RatingSummary rating={community} />
                 </motion.div>
               </div>
             </div>

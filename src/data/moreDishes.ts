@@ -9,9 +9,10 @@ const STYLE: Record<DishCategory, { gradient: string; accentColor: string }> = {
   hamburguer: { gradient: "from-orange-950/80 via-zinc-900 to-black", accentColor: "#F97316" },
   carne: { gradient: "from-rose-950/80 via-zinc-900 to-black", accentColor: "#F43F5E" },
   marisco: { gradient: "from-blue-950/80 via-zinc-900 to-black", accentColor: "#38BDF8" },
+  petiscos: { gradient: "from-lime-950/80 via-zinc-900 to-black", accentColor: "#A3E635" },
 };
 
-function dish(
+export function dish(
   id: string,
   name: string,
   restaurant: string,

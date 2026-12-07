@@ -12,12 +12,22 @@ import type { DishItem } from "@/types/homepage";
 interface DishCardProps {
   dish: DishItem;
   showAuthorRating?: boolean;
+  /** Friend who recommended the dish (home page only; the catalogue hides it). */
+  showAuthor?: boolean;
+  /** Average price next to the city (catalogue). */
+  showPrice?: boolean;
   /** Show the signed-in user's own rating under dishes they tasted. */
   showMyRating?: boolean;
 }
 
-export function DishCard({ dish, showAuthorRating = true, showMyRating = true }: DishCardProps) {
-  const author = dish.author;
+export function DishCard({
+  dish,
+  showAuthorRating = true,
+  showAuthor = true,
+  showPrice = false,
+  showMyRating = true,
+}: DishCardProps) {
+  const author = showAuthor ? dish.author : undefined;
   const isClient = useIsClient();
   const { user, watchedIds, ratings } = useLetterFood();
   const tasted = showMyRating && isClient && !!user && watchedIds.includes(dish.id);
@@ -36,6 +46,7 @@ export function DishCard({ dish, showAuthorRating = true, showMyRating = true }:
             category={dish.category}
             gradient={dish.gradient}
             rating={dish.rating}
+            price={showPrice ? dish.price : undefined}
           />
         </TiltCard>
       </Link>

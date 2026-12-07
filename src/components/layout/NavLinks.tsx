@@ -1,9 +1,9 @@
 "use client";
 
 import { Suspense } from "react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { NavLinkItem } from "@/types/homepage";
+import { ScrollTopLink } from "./ScrollTopLink";
 
 const BASE =
   "relative text-xs sm:text-sm lg:text-[15px] font-semibold tracking-wider uppercase transition-colors duration-150 py-1";
@@ -18,7 +18,7 @@ function Links({ links, pathname }: { links: NavLinkItem[]; pathname: string }) 
       {links.map((link, index) => {
         const active = isActive(pathname, link.href);
         return (
-          <Link
+          <ScrollTopLink
             key={`${link.label}-${index}`}
             href={link.href}
             aria-current={active ? "page" : undefined}
@@ -31,7 +31,7 @@ function Links({ links, pathname }: { links: NavLinkItem[]; pathname: string }) 
                 active ? "scale-x-100" : "scale-x-0"
               }`}
             />
-          </Link>
+          </ScrollTopLink>
         );
       })}
     </>

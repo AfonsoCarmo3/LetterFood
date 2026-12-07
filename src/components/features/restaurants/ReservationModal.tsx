@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { X, CheckCircle2, Calendar, Clock, Users } from "lucide-react";
@@ -10,6 +10,14 @@ import { useLetterFood, type ReservationItem } from "@/context/LetterFoodContext
 import type { RestaurantItem } from "@/data/catalogData";
 import { isValidPortugueseNif } from "@/lib/validation";
 import { useToast } from "@/context/ToastContext";
+import { DatePicker, toIsoDate } from "@/components/ui/DatePicker";
+import { Select } from "@/components/ui/Select";
+
+/** Table slots every 30 minutes, lunch and dinner. */
+const TIME_SLOTS = [
+  ...["12:00", "12:30", "13:00", "13:30", "14:00", "14:30"],
+  ...["19:00", "19:30", "20:00", "20:30", "21:00", "21:30", "22:00", "22:30"],
+].map((t) => ({ value: t, label: t }));
 
 export { isValidPortugueseNif };
 
@@ -55,6 +63,7 @@ export function ReservationModal({ restaurant, onClose }: ReservationModalProps)
 
   const {
     register,
+    control,
     handleSubmit,
     reset,
     formState: { errors },
@@ -206,11 +215,24 @@ export function ReservationModal({ restaurant, onClose }: ReservationModalProps)
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-medium text-zinc-300 mb-1">Data *</label>
-                    <input
-                      type="date"
-                      {...register("date")}
-                      className="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-[#FF6B4A]"
+                    <span className="block text-xs font-medium text-zinc-300 mb-1">Data *</span>
+                    <Controller
+                      control={control}
+                      name="date"
+                      render={({ field }) => (
+                        <DatePicker
+                          value={field.value ?? ""}
+                          onChange={field.onChange}
+                          min={toIsoDate(new Date())}
+                          label="Data da reserva"
+                          className="w-full bg-black/40"
+                          shortcuts={[
+                            { label: "Hoje", offset: 0 },
+                            { label: "Amanhã", offset: 1 },
+                            { label: "Daqui a uma semana", offset: 7 },
+                          ]}
+                        />
+                      )}
                     />
                     {errors.date && (
                       <p className="text-xs text-red-400 mt-1">{errors.date.message}</p>
@@ -218,11 +240,18 @@ export function ReservationModal({ restaurant, onClose }: ReservationModalProps)
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-zinc-300 mb-1">Hora *</label>
-                    <input
-                      type="time"
-                      {...register("time")}
-                      className="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-[#FF6B4A]"
+                    <span className="block text-xs font-medium text-zinc-300 mb-1">Hora *</span>
+                    <Controller
+                      control={control}
+                      name="time"
+                      render={({ field }) => (
+                        <Select
+                          label="Hora da reserva"
+                          value={field.value}
+                          onChange={field.onChange}
+                          options={TIME_SLOTS}
+                        />
+                      )}
                     />
                     {errors.time && (
                       <p className="text-xs text-red-400 mt-1">{errors.time.message}</p>
