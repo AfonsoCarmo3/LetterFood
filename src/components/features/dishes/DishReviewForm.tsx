@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Heart, RotateCcw, X } from "lucide-react";
+import { DatePicker } from "@/components/ui/DatePicker";
 import { StarRatingInput } from "@/components/ui/StarRating";
 import type { DishItem } from "@/types/homepage";
 
@@ -84,18 +85,20 @@ export function DishReviewForm({
       </div>
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <label className="flex flex-col gap-1.5 text-sm font-medium text-zinc-300">
+        <div className="flex flex-col gap-1.5 text-sm font-medium text-zinc-300">
           Comi em
-          <input
-            type="date"
-            required
+          <DatePicker
             value={reviewedAt}
+            onChange={setReviewedAt}
             max={getLocalDate()}
-            onChange={(event) => setReviewedAt(event.target.value)}
-            aria-label="Data em que comeste o prato"
-            className="rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-sm text-white [color-scheme:dark] focus-visible:outline-none focus-visible:border-[#FF6B4A]/70"
+            label="Data em que comeste o prato"
+            shortcuts={[
+              { label: "Hoje", offset: 0 },
+              { label: "Ontem", offset: -1 },
+              { label: "Há uma semana", offset: -7 },
+            ]}
           />
-        </label>
+        </div>
 
         <div className="flex gap-2">
           <button

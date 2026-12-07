@@ -6,7 +6,8 @@ export type DishCategory =
   | "sobremesa"
   | "hamburguer"
   | "carne"
-  | "marisco";
+  | "marisco"
+  | "petiscos";
 
 export interface DishAuthor {
   name: string;

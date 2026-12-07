@@ -5,7 +5,7 @@ import Image from "next/image";
 import { Check, Search } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
 import { ALL_DISHES } from "@/data/catalogData";
-import { getCategoryImage } from "@/data/categoryImages";
+import { getDishImage } from "@/data/dishImages";
 import { useLetterFood, type UserList } from "@/context/LetterFoodContext";
 import { useToast } from "@/context/ToastContext";
 
@@ -130,7 +130,7 @@ function ListEditorForm({
                   </span>
                   <span className="relative w-8 h-11 rounded overflow-hidden flex-shrink-0">
                     <Image
-                      src={getCategoryImage(dish.category, dish.id)}
+                      src={getDishImage(dish)}
                       alt=""
                       fill
                       sizes="32px"

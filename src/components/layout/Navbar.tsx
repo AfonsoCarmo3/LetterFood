@@ -4,6 +4,7 @@ import { Search } from "lucide-react";
 import { ScrollHeader } from "@/components/motion/ScrollHeader";
 import { UserMenu } from "./UserMenu";
 import { NavLinks } from "./NavLinks";
+import { ScrollTopLink } from "./ScrollTopLink";
 import type { NavLinkItem } from "@/types/homepage";
 
 interface NavbarProps {
@@ -24,7 +25,7 @@ export function Navbar({ navLinks = DEFAULT_NAV_LINKS, userName, userInitials }:
     <ScrollHeader>
       <div className="app-container h-[78px] lg:h-[90px] flex items-center justify-between">
         {/* Official Brand Logo on Top Left */}
-        <Link
+        <ScrollTopLink
           href="/"
           className="flex items-center group cursor-pointer transition-opacity hover:opacity-90 py-1"
           aria-label="LetterFood Início"
@@ -37,7 +38,7 @@ export function Navbar({ navLinks = DEFAULT_NAV_LINKS, userName, userInitials }:
             priority
             className="h-8 sm:h-8.5 lg:h-9.5 w-auto object-contain"
           />
-        </Link>
+        </ScrollTopLink>
 
         {/* Navigation & User Profile */}
         <div className="flex items-center gap-4 lg:gap-8">

@@ -6,6 +6,7 @@ import { DishSection } from "@/components/features/home/DishSection";
 import { CommunityListsSection } from "@/components/features/home/CommunityListsSection";
 import { LatestReviewsSection } from "@/components/features/home/LatestReviewsSection";
 import { DishRoulette } from "@/components/features/home/DishRoulette";
+import { PassportTeaser } from "@/components/features/home/PassportTeaser";
 import {
   POPULAR_AMIGOS_DISHES,
   POPULAR_PORTUGAL_DISHES,
@@ -35,6 +36,9 @@ export default function Home() {
 
           {/* "Não sabes o que comer?" roulette */}
           <DishRoulette />
+
+          {/* Passaporte Gastronómico (gamification) */}
+          <PassportTeaser />
 
           {/* Section 2: Popular em Portugal */}
           <DishSection

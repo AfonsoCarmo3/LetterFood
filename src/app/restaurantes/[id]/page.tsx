@@ -12,11 +12,11 @@ import { DishSection } from "@/components/features/home/DishSection";
 import { LatestReviewsSection } from "@/components/features/home/LatestReviewsSection";
 import { ReservationModal } from "@/components/features/restaurants/ReservationModal";
 import { OpeningBadge } from "@/components/features/restaurants/OpeningBadge";
-import { getCategoryImage } from "@/data/categoryImages";
 import {
   ALL_REVIEWS,
   getDishesByRestaurant,
   getRestaurantById,
+  getRestaurantImage,
   type RestaurantItem,
 } from "@/data/catalogData";
 import { useLetterFood } from "@/context/LetterFoodContext";
@@ -80,7 +80,7 @@ function RestaurantDetailContent() {
           {/* Cover */}
           <div className="relative h-[280px] lg:h-[360px] overflow-hidden">
             <Image
-              src={getCategoryImage(restaurant.category, restaurant.id)}
+              src={getRestaurantImage(restaurant)}
               alt=""
               fill
               priority

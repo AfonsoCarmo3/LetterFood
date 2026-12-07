@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import type { ReviewItem } from "@/types/homepage";
 import { getDemoSeed } from "@/data/profileData";
+import { getInitials } from "@/lib/validation";
 
 export type PlanTier = "free" | "pro";
 
@@ -239,8 +240,15 @@ export function LetterFoodProvider({ children }: { children: ReactNode }) {
           [dishId]: (prev.customReviews[dishId] ?? []).filter((r) => r.id !== reviewId),
         },
       })),
+    // The display name drives the greeting, the avatar initials and the user menu.
     setProfileName: (profileName) =>
-      updatePersonal((prev) => ({ profileName: profileName.trim() || prev.profileName })),
+      updatePersonal((prev) => {
+        const name = profileName.trim().replace(/\s+/g, " ") || prev.profileName;
+        return {
+          profileName: name,
+          user: prev.user ? { ...prev.user, name, initials: getInitials(name) } : prev.user,
+        };
+      }),
     setSelectedPlan: (selectedPlan) => updatePersonal(() => ({ selectedPlan })),
     addReservation: (reservation) =>
       updatePersonal((prev) => ({ reservations: [reservation, ...prev.reservations] })),
@@ -257,7 +265,8 @@ export function LetterFoodProvider({ children }: { children: ReactNode }) {
           profileName: user.name,
           selectedPlan: user.plan ?? "free",
         };
-        return { ...prev, ...personal, user };
+        const name = personal.profileName || user.name;
+        return { ...prev, ...personal, user: { ...user, name, initials: getInitials(name) } };
       }),
     // Personal data is kept per account and hidden again until the next sign-in.
     signOut: () =>

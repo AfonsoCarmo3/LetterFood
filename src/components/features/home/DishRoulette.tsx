@@ -1,29 +1,73 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Bookmark, Dices, MapPin, Sparkles, Star } from "lucide-react";
+import {
+  ArrowRight,
+  Bookmark,
+  Dices,
+  MapPin,
+  Sparkles,
+  Star,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 import { Reveal } from "@/components/motion/Reveal";
 import { Select } from "@/components/ui/Select";
 import { OpeningBadge } from "@/components/features/restaurants/OpeningBadge";
 import { ALL_DISHES, AVAILABLE_CITIES, getRestaurantForDish } from "@/data/catalogData";
-import { CATEGORY_LABELS, getCategoryImage } from "@/data/categoryImages";
+import { CATEGORY_LABELS } from "@/data/categoryImages";
+import { getDishImage } from "@/data/dishImages";
 import { useLetterFood } from "@/context/LetterFoodContext";
 import { useToast } from "@/context/ToastContext";
 import { useAuthGuard } from "@/hooks/useAuthGuard";
 import { formatEuro } from "@/services/checkout/pricing";
 import type { DishCategory, DishItem } from "@/types/homepage";
+import { playTick, playWin, unlockAudio } from "@/lib/rouletteSound";
 
-const CARD_HEIGHT = 300;
-const SPIN_SECONDS = 2.8;
-const CONFETTI_COLORS = ["#FF6B4A", "#00E054", "#40BCF4", "#FFB800", "#FFFFFF"];
+const CARD_HEIGHT = 400;
+const SPIN_SECONDS = 3.2;
+const CONFETTI_COLORS = ["#FF6B4A", "#00E054", "#40BCF4", "#FFB800", "#FFFFFF", "#FF8FB1"];
+
+interface ConfettiPiece {
+  /** Launch side: two small cannons at the bottom corners of the reel. */
+  side: -1 | 1;
+  dx: number;
+  peak: number;
+  fall: number;
+  rotate: number;
+  flip: number;
+  color: string;
+  shape: "rect" | "dot" | "ribbon";
+  delay: number;
+  duration: number;
+}
 
 interface Spin {
   id: number;
   strip: DishItem[];
-  confetti: { x: number; y: number; rotate: number; color: string; delay: number }[];
+  confetti: ConfettiPiece[];
+}
+
+function makeConfetti(): ConfettiPiece[] {
+  return Array.from({ length: 64 }, (_, i) => {
+    const side = (i % 2 === 0 ? -1 : 1) as -1 | 1;
+    return {
+      side,
+      // Mostly upwards and inwards, a few fly wide.
+      dx: side * (40 + Math.random() * 260) * (Math.random() < 0.25 ? -0.4 : 1),
+      peak: -(220 + Math.random() * 260),
+      fall: 120 + Math.random() * 220,
+      rotate: (Math.random() - 0.5) * 900,
+      flip: 360 + Math.random() * 720,
+      color: pick(CONFETTI_COLORS),
+      shape: pick(["rect", "rect", "dot", "ribbon"] as const),
+      delay: Math.random() * 0.25,
+      duration: 1.6 + Math.random() * 0.9,
+    };
+  });
 }
 
 function pick<T>(items: T[]): T {
@@ -40,6 +84,8 @@ export function DishRoulette() {
   const [category, setCategory] = useState<"all" | DishCategory>("all");
   const [spin, setSpin] = useState<Spin | null>(null);
   const [spinning, setSpinning] = useState(false);
+  const [soundOn, setSoundOn] = useState(true);
+  const lastCard = useRef(0);
 
   const pool = ALL_DISHES.filter(
     (d) => (city === "all" || d.city === city) && (category === "all" || d.category === category),
@@ -52,20 +98,28 @@ export function DishRoulette() {
 
   const start = () => {
     if (pool.length === 0 || spinning) return;
-    const strip = Array.from({ length: reduceMotion ? 1 : 22 }, () => pick(ALL_DISHES));
+    if (soundOn) unlockAudio();
+    const strip = Array.from({ length: reduceMotion ? 1 : 26 }, () => pick(ALL_DISHES));
     strip.push(pick(pool));
-    setSpin({
-      id: Date.now(),
-      strip,
-      confetti: Array.from({ length: 28 }, () => ({
-        x: (Math.random() - 0.5) * 520,
-        y: -Math.random() * 260 - 40,
-        rotate: Math.random() * 540,
-        color: pick(CONFETTI_COLORS),
-        delay: Math.random() * 0.15,
-      })),
-    });
+    lastCard.current = 0;
+    setSpin({ id: Date.now(), strip, confetti: makeConfetti() });
     setSpinning(true);
+  };
+
+  /** One soft click every time a new dish passes the window. */
+  const onReelUpdate = (latest: { y?: number | string }) => {
+    if (!soundOn || reduceMotion || !spin) return;
+    const y = typeof latest.y === "number" ? latest.y : parseFloat(String(latest.y ?? 0));
+    const card = Math.floor(-y / CARD_HEIGHT + 0.5);
+    if (card !== lastCard.current) {
+      lastCard.current = card;
+      playTick(1 - card / spin.strip.length);
+    }
+  };
+
+  const onReelDone = () => {
+    setSpinning(false);
+    if (soundOn) playWin();
   };
 
   return (
@@ -73,7 +127,17 @@ export function DishRoulette() {
       <div className="app-container">
         <Reveal>
           <div className="relative rounded-[32px] lg:rounded-[44px] border border-white/10 bg-[radial-gradient(ellipse_at_top_left,rgba(255,107,74,0.25),transparent_55%),radial-gradient(ellipse_at_bottom_right,rgba(0,224,84,0.12),transparent_50%)] bg-[#232227] p-6 sm:p-10 lg:p-14">
-            <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] gap-10 items-center">
+            <button
+              type="button"
+              onClick={() => setSoundOn((v) => !v)}
+              aria-pressed={soundOn}
+              aria-label={soundOn ? "Desligar som da roleta" : "Ligar som da roleta"}
+              title={soundOn ? "Som ligado" : "Som desligado"}
+              className="absolute top-5 right-5 w-9 h-9 rounded-full flex items-center justify-center bg-black/30 border border-white/10 text-zinc-400 hover:text-white cursor-pointer transition-colors"
+            >
+              {soundOn ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+            </button>
+            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-10 lg:gap-12 items-center">
               {/* Controls */}
               <div>
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] px-3 py-1 rounded-full bg-[#FF6B4A]/15 text-[#FF6B4A] border border-[#FF6B4A]/30">
@@ -148,8 +212,16 @@ export function DishRoulette() {
 
               {/* Reel */}
               <div className="relative mx-auto">
-                <div
-                  className="relative w-[210px] rounded-3xl overflow-hidden border-4 border-[#FF6B4A]/70 bg-black shadow-[0_0_60px_rgba(255,107,74,0.35)]"
+                <motion.div
+                  key={result ? `${spin!.id}-landed` : "reel"}
+                  initial={false}
+                  animate={result && !reduceMotion ? { scale: [1, 1.035, 1] } : { scale: 1 }}
+                  transition={{ duration: 0.45, ease: "easeOut" }}
+                  className={`relative w-[270px] sm:w-[320px] lg:w-[340px] rounded-[28px] overflow-hidden border-4 bg-black transition-[border-color,box-shadow] duration-500 ${
+                    result
+                      ? "border-[#00E054]/80 shadow-[0_0_80px_rgba(0,224,84,0.35)]"
+                      : "border-[#FF6B4A]/70 shadow-[0_0_70px_rgba(255,107,74,0.35)]"
+                  }`}
                   style={{ height: CARD_HEIGHT }}
                   aria-live="polite"
                 >
@@ -162,7 +234,8 @@ export function DishRoulette() {
                         duration: reduceMotion ? 0 : SPIN_SECONDS,
                         ease: [0.12, 0.8, 0.2, 1],
                       }}
-                      onAnimationComplete={() => setSpinning(false)}
+                      onUpdate={onReelUpdate}
+                      onAnimationComplete={onReelDone}
                     >
                       {spin.strip.map((dish, i) => (
                         <div
@@ -171,52 +244,90 @@ export function DishRoulette() {
                           style={{ height: CARD_HEIGHT }}
                         >
                           <Image
-                            src={getCategoryImage(dish.category, dish.id)}
+                            src={getDishImage(dish)}
                             alt={i === spin.strip.length - 1 ? dish.name : ""}
                             fill
-                            sizes="210px"
+                            sizes="340px"
                             className="object-cover"
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-transparent" />
-                          <p className="absolute bottom-3 left-3 right-3 text-sm font-bold text-white leading-tight">
-                            {dish.name}
-                          </p>
+                          <div className="absolute bottom-4 left-4 right-4">
+                            <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-300">
+                              {CATEGORY_LABELS[dish.category]} · {dish.city}
+                            </p>
+                            <p className="text-lg font-bold text-white leading-tight mt-0.5">
+                              {dish.name}
+                            </p>
+                          </div>
                         </div>
                       ))}
                     </motion.div>
                   ) : (
-                    <div className="h-full flex flex-col items-center justify-center text-center p-5 text-zinc-400">
-                      <Dices className="w-12 h-12 text-[#FF6B4A] mb-3" />
+                    <div className="h-full flex flex-col items-center justify-center text-center p-6 text-zinc-400">
+                      <motion.span
+                        animate={reduceMotion ? undefined : { rotate: [0, -12, 12, 0] }}
+                        transition={{ duration: 1.6, repeat: Infinity, repeatDelay: 1.2 }}
+                        className="flex"
+                      >
+                        <Dices className="w-14 h-14 text-[#FF6B4A] mb-3" />
+                      </motion.span>
                       <p className="text-sm">Carrega em “Girar a roleta”</p>
                     </div>
                   )}
-                  {/* glass shine */}
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/10 via-transparent to-black/30" />
-                </div>
+                  {/* glass shine + window shading, like a real slot reel */}
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-black/45" />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/12 via-transparent to-transparent" />
+                </motion.div>
                 {/* side pointers */}
-                <span className="absolute top-1/2 -left-4 -translate-y-1/2 w-0 h-0 border-y-[12px] border-y-transparent border-l-[16px] border-l-[#FF6B4A]" />
-                <span className="absolute top-1/2 -right-4 -translate-y-1/2 w-0 h-0 border-y-[12px] border-y-transparent border-r-[16px] border-r-[#FF6B4A]" />
+                <span className="absolute top-1/2 -left-5 -translate-y-1/2 w-0 h-0 border-y-[14px] border-y-transparent border-l-[18px] border-l-[#FF6B4A]" />
+                <span className="absolute top-1/2 -right-5 -translate-y-1/2 w-0 h-0 border-y-[14px] border-y-transparent border-r-[18px] border-r-[#FF6B4A]" />
 
-                {/* Confetti burst on landing */}
+                {/* Landing: soft glow ring + confetti from two cannons at the bottom corners */}
                 <AnimatePresence>
-                  {result &&
-                    !reduceMotion &&
-                    spin!.confetti.map((c, i) => (
-                      <motion.span
-                        key={`${spin!.id}-${i}`}
-                        initial={{ x: 0, y: 0, opacity: 1, rotate: 0, scale: 1 }}
-                        animate={{
-                          x: c.x,
-                          y: [0, c.y, c.y + 220],
-                          opacity: [1, 1, 0],
-                          rotate: c.rotate,
-                        }}
-                        transition={{ duration: 1.6, delay: c.delay, ease: "easeOut" }}
-                        className="pointer-events-none absolute left-1/2 top-1/2 w-2.5 h-3.5 rounded-sm"
-                        style={{ backgroundColor: c.color }}
-                      />
-                    ))}
+                  {result && !reduceMotion && (
+                    <motion.span
+                      key={`${spin!.id}-ring`}
+                      initial={{ opacity: 0.7, scale: 0.9 }}
+                      animate={{ opacity: 0, scale: 1.35 }}
+                      transition={{ duration: 0.9, ease: "easeOut" }}
+                      className="pointer-events-none absolute inset-0 rounded-[28px] border-2 border-[#00E054]"
+                    />
+                  )}
                 </AnimatePresence>
+                <div className="pointer-events-none absolute inset-0 z-10" aria-hidden="true">
+                  <AnimatePresence>
+                    {result &&
+                      !reduceMotion &&
+                      spin!.confetti.map((c, i) => (
+                        <motion.span
+                          key={`${spin!.id}-${i}`}
+                          initial={{ x: 0, y: 0, opacity: 1, rotate: 0, rotateX: 0 }}
+                          animate={{
+                            x: [0, c.dx * 0.7, c.dx],
+                            y: [0, c.peak, c.peak + c.fall],
+                            opacity: [1, 1, 0],
+                            rotate: c.rotate,
+                            rotateX: c.flip,
+                          }}
+                          exit={{ opacity: 0 }}
+                          transition={{
+                            duration: c.duration,
+                            delay: c.delay,
+                            times: [0, 0.45, 1],
+                            ease: ["easeOut", "easeIn"],
+                          }}
+                          className={`absolute bottom-6 ${c.side < 0 ? "left-4" : "right-4"} ${
+                            c.shape === "dot"
+                              ? "w-2 h-2 rounded-full"
+                              : c.shape === "ribbon"
+                                ? "w-1.5 h-5 rounded-full"
+                                : "w-2.5 h-3.5 rounded-[2px]"
+                          }`}
+                          style={{ backgroundColor: c.color }}
+                        />
+                      ))}
+                  </AnimatePresence>
+                </div>
               </div>
 
               {/* Result */}

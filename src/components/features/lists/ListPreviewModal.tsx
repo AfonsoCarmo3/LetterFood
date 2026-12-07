@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Heart, Layers, Star } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
-import { getCategoryImage } from "@/data/categoryImages";
+import { getDishImage } from "@/data/dishImages";
 import { formatEuro } from "@/services/checkout/pricing";
 import type { DishItem } from "@/types/homepage";
 
@@ -60,13 +60,7 @@ export function ListPreviewModal({
             <div className="absolute inset-0 grid grid-cols-3">
               {dishes.slice(0, 3).map((d) => (
                 <div key={d.id} className="relative">
-                  <Image
-                    src={getCategoryImage(d.category, d.id)}
-                    alt=""
-                    fill
-                    sizes="33vw"
-                    className="object-cover"
-                  />
+                  <Image src={getDishImage(d)} alt="" fill sizes="33vw" className="object-cover" />
                 </div>
               ))}
             </div>
@@ -126,7 +120,7 @@ export function ListPreviewModal({
               >
                 <div className="relative aspect-[4/3] overflow-hidden">
                   <Image
-                    src={getCategoryImage(dish.category, dish.id)}
+                    src={getDishImage(dish)}
                     alt=""
                     fill
                     sizes="(max-width: 640px) 50vw, 240px"

@@ -16,6 +16,7 @@ export const CATEGORY_IMAGES: Record<DishCategory, string[]> = {
     "/images/categories/marisco-2.jpg",
     "/images/categories/marisco-3.jpg",
   ],
+  petiscos: ["/images/dishes/bifana.jpg", "/images/dishes/pasteis-bacalhau.jpg"],
 };
 
 export const CATEGORY_LABELS: Record<DishCategory, string> = {
@@ -27,6 +28,7 @@ export const CATEGORY_LABELS: Record<DishCategory, string> = {
   hamburguer: "Hambúrguer",
   carne: "Carne",
   marisco: "Peixe & Marisco",
+  petiscos: "Petiscos & Sandes",
 };
 
 function hash(value: string): number {

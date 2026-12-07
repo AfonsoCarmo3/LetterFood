@@ -96,7 +96,7 @@ describe("Restaurants map", () => {
     );
     const cities = new Set(ALL_RESTAURANTS.map((r) => r.city));
     expect(screen.getAllByRole("button")).toHaveLength(cities.size);
-    fireEvent.click(screen.getByRole("button", { name: /Braga: 3 restaurantes/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Braga: 5 restaurantes/ }));
     expect(selected).toBe("Braga");
   });
 });

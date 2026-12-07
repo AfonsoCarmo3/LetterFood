@@ -1,5 +1,7 @@
 import type { DishItem, ReviewItem, CommunityListItem, DishCategory } from "@/types/homepage";
 import { MORE_DISHES } from "./moreDishes";
+import { getDishImage } from "./dishImages";
+import { EXTRA_DISHES, EXTRA_RESTAURANTS } from "./extraCatalog";
 import { FRIEND_REVIEWS } from "./reviewsData";
 import {
   POPULAR_AMIGOS_DISHES,
@@ -46,6 +48,7 @@ export const ALL_DISHES: DishItem[] = [
   ...POPULAR_AMIGOS_DISHES,
   ...POPULAR_PORTUGAL_DISHES,
   ...MORE_DISHES,
+  ...EXTRA_DISHES,
 ];
 
 export const ALL_REVIEWS: ReviewItem[] = [...LATEST_REVIEWS, ...FRIEND_REVIEWS];
@@ -467,6 +470,7 @@ export const ALL_RESTAURANTS: RestaurantItem[] = [
     lat: 41.4437,
     lng: -8.2953,
   },
+  ...EXTRA_RESTAURANTS,
 ];
 
 export const AVAILABLE_CITIES = Array.from(new Set(ALL_DISHES.map((d) => d.city))).sort();
@@ -482,6 +486,20 @@ export function getRestaurantById(id: string): RestaurantItem | undefined {
 /** Catalog dishes served at a restaurant (matched by name). */
 export function getDishesByRestaurant(restaurantName: string): DishItem[] {
   return ALL_DISHES.filter((d) => d.restaurant === restaurantName);
+}
+
+/** Cover photo of a restaurant: its best rated dish, or a photo of its main category. */
+export function getRestaurantImage(restaurant: RestaurantItem): string {
+  const signature = getDishesByRestaurant(restaurant.name).sort(
+    (a, b) => (b.rating ?? 0) - (a.rating ?? 0),
+  )[0];
+  return signature
+    ? getDishImage(signature)
+    : getDishImage({
+        name: restaurant.specialty,
+        category: restaurant.category,
+        id: restaurant.id,
+      });
 }
 
 /** The partner restaurant a catalog dish belongs to (matched by name). */
