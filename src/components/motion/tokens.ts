@@ -6,9 +6,4 @@ export const MOTION_DURATION = {
   slow: 0.75,
 } as const;
 
-export const MOTION_VIEWPORT = {
-  once: true,
-  amount: 0.15,
-} as const;
-
 export const STAGGER_DELAY = 0.07;

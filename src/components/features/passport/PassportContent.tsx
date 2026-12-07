@@ -8,6 +8,7 @@ import { ArrowRight, Award, Compass, MapPin, Stamp } from "lucide-react";
 import { useLetterFood } from "@/context/LetterFoodContext";
 import { useIsClient } from "@/hooks/useIsClient";
 import { signInHref } from "@/hooks/useAuthGuard";
+import { BackButton } from "@/components/ui/BackButton";
 import { getDishImage } from "@/data/dishImages";
 import {
   LEVELS,
@@ -100,8 +101,8 @@ function VisitorPreview() {
           ))}
       </div>
       <p className="text-zinc-300 max-w-lg mx-auto">
-        Cada cidade onde provas um prato vale um carimbo. Junta carimbos de Norte a Sul (e das
-        ilhas!), sobe de nível e desbloqueia conquistas.
+        Cada cidade onde provas um prato vale um carimbo. Junta carimbos de Norte a Sul, sobe de
+        nível e desbloqueia conquistas.
       </p>
       <Link
         href={signInHref("/passaporte")}
@@ -132,7 +133,10 @@ export function PassportContent() {
       {/* Cover */}
       <section className="relative overflow-hidden border-b border-white/10">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,107,74,0.22),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(185,140,255,0.12),transparent_50%)]" />
-        <div className="relative app-container py-10 lg:py-14 grid grid-cols-1 lg:grid-cols-[minmax(0,420px)_1fr] gap-10 items-center">
+        <div className="relative app-container pt-5">
+          <BackButton />
+        </div>
+        <div className="relative app-container pt-4 pb-10 lg:pb-14 grid grid-cols-1 lg:grid-cols-[minmax(0,420px)_1fr] gap-10 items-center">
           <motion.div
             initial={{ opacity: 0, rotate: -4, y: 20 }}
             animate={{ opacity: 1, rotate: -2, y: 0 }}
@@ -171,7 +175,7 @@ export function PassportContent() {
             <p className="text-zinc-400 mt-2 max-w-xl">
               {signedIn
                 ? `Tens ${unlockedCount} de ${stamps.length} carimbos. Cada cidade onde provas um prato carimba o teu passaporte.`
-                : `${stamps.length} cidades à tua espera, do Minho aos Açores.`}
+                : `${stamps.length} cidades à tua espera, do Minho ao Algarve.`}
             </p>
 
             {signedIn && (

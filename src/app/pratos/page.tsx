@@ -10,7 +10,7 @@ import { DishCard } from "@/components/features/home/DishCard";
 import { Reveal, StaggerGrid, StaggerItem } from "@/components/motion/Reveal";
 import { Select } from "@/components/ui/Select";
 import { ALL_DISHES, AVAILABLE_CITIES } from "@/data/catalogData";
-import { CATEGORY_LABELS } from "@/data/categoryImages";
+import { CATEGORY_LABELS } from "@/data/categories";
 import type { DishCategory } from "@/types/homepage";
 
 type SortKey = "rating" | "name" | "price";

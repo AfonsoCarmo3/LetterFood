@@ -10,7 +10,7 @@ export const POPULAR_AMIGOS_DISHES: DishItem[] = [
     price: 13.5,
     gradient: "from-amber-950/80 via-zinc-900 to-black",
     accentColor: "#FF6B4A",
-    rating: 4.8,
+    rating: 4.2,
     author: {
       name: "Guilherme Almeida",
       initials: "GA",
@@ -26,7 +26,7 @@ export const POPULAR_AMIGOS_DISHES: DishItem[] = [
     price: 24,
     gradient: "from-teal-950/80 via-zinc-900 to-black",
     accentColor: "#00E054",
-    rating: 4.5,
+    rating: 3.9,
     author: {
       name: "Luísa Marques",
       initials: "LM",
@@ -42,7 +42,7 @@ export const POPULAR_AMIGOS_DISHES: DishItem[] = [
     price: 12.5,
     gradient: "from-red-950/80 via-zinc-900 to-black",
     accentColor: "#FFB800",
-    rating: 4.6,
+    rating: 4.0,
     author: {
       name: "Gustavo Von Hafe",
       initials: "GV",
@@ -58,7 +58,7 @@ export const POPULAR_AMIGOS_DISHES: DishItem[] = [
     price: 16,
     gradient: "from-stone-900 via-zinc-900 to-black",
     accentColor: "#EF4444",
-    rating: 4.7,
+    rating: 4.2,
     author: {
       name: "João Carmo",
       initials: "JC",
@@ -74,7 +74,7 @@ export const POPULAR_AMIGOS_DISHES: DishItem[] = [
     price: 19.5,
     gradient: "from-blue-950/80 via-zinc-900 to-black",
     accentColor: "#38BDF8",
-    rating: 4.8,
+    rating: 4.3,
     author: {
       name: "Mariana Esteves",
       initials: "ME",
@@ -93,7 +93,7 @@ export const POPULAR_PORTUGAL_DISHES: DishItem[] = [
     price: 12,
     gradient: "from-orange-950/80 via-zinc-900 to-black",
     accentColor: "#FF6B4A",
-    rating: 4.9,
+    rating: 4.1,
   },
   {
     id: "dish-pt-2",
@@ -104,7 +104,7 @@ export const POPULAR_PORTUGAL_DISHES: DishItem[] = [
     price: 28,
     gradient: "from-cyan-950/80 via-zinc-900 to-black",
     accentColor: "#00E054",
-    rating: 4.7,
+    rating: 4.0,
   },
   {
     id: "dish-pt-3",
@@ -115,7 +115,7 @@ export const POPULAR_PORTUGAL_DISHES: DishItem[] = [
     price: 10.5,
     gradient: "from-amber-950/80 via-zinc-900 to-black",
     accentColor: "#FFB800",
-    rating: 4.8,
+    rating: 4.1,
   },
   {
     id: "dish-pt-4",
@@ -126,7 +126,7 @@ export const POPULAR_PORTUGAL_DISHES: DishItem[] = [
     price: 22,
     gradient: "from-emerald-950/80 via-zinc-900 to-black",
     accentColor: "#10B981",
-    rating: 4.9,
+    rating: 4.2,
   },
   {
     id: "dish-pt-5",
@@ -137,7 +137,7 @@ export const POPULAR_PORTUGAL_DISHES: DishItem[] = [
     price: 1.4,
     gradient: "from-yellow-950/80 via-zinc-900 to-black",
     accentColor: "#FBBF24",
-    rating: 4.9,
+    rating: 4.2,
   },
 ];
 

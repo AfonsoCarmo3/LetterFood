@@ -18,6 +18,8 @@ interface DishCardProps {
   showPrice?: boolean;
   /** Show the signed-in user's own rating under dishes they tasted. */
   showMyRating?: boolean;
+  /** Profile pages: never show a friend's rating, only the user's own one. */
+  personal?: boolean;
 }
 
 export function DishCard({
@@ -26,12 +28,17 @@ export function DishCard({
   showAuthor = true,
   showPrice = false,
   showMyRating = true,
+  personal = false,
 }: DishCardProps) {
-  const author = showAuthor ? dish.author : undefined;
+  const author = showAuthor && !personal ? dish.author : undefined;
   const isClient = useIsClient();
   const { user, watchedIds, ratings } = useLetterFood();
-  const tasted = showMyRating && isClient && !!user && watchedIds.includes(dish.id);
   const myRating = ratings[dish.id];
+  const tasted =
+    showMyRating &&
+    isClient &&
+    !!user &&
+    (watchedIds.includes(dish.id) || (personal && myRating !== undefined));
 
   return (
     <div className="flex flex-col w-full group cursor-pointer">
@@ -45,7 +52,7 @@ export function DishCard({
             city={dish.city}
             category={dish.category}
             gradient={dish.gradient}
-            rating={dish.rating}
+            rating={personal ? undefined : dish.rating}
             price={showPrice ? dish.price : undefined}
           />
         </TiltCard>

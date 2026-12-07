@@ -14,7 +14,7 @@ function formatPrice(value: number): string {
 }
 
 interface DishPosterProps {
-  dishId?: string;
+  dishId: string;
   name: string;
   restaurant: string;
   city: string;
@@ -53,14 +53,13 @@ export function DishPoster({
   const guarded = (e: React.MouseEvent, action: () => void) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!dishId) return;
     if (!requireAuth("Inicia sessão para guardar pratos.")) return;
     action();
   };
 
-  const isWatched = dishId ? watchedIds.includes(dishId) : false;
-  const isWatchlisted = dishId ? watchlistIds.includes(dishId) : false;
-  const wantsToEatAgain = dishId ? wantToEatAgainIds.includes(dishId) : false;
+  const isWatched = watchedIds.includes(dishId);
+  const isWatchlisted = watchlistIds.includes(dishId);
+  const wantsToEatAgain = wantToEatAgainIds.includes(dishId);
 
   return (
     <div
@@ -69,9 +68,9 @@ export function DishPoster({
         boxShadow: "inset 0 1px 1px 0 rgba(255, 255, 255, 0.08)",
       }}
     >
-      {/* Category Background Image */}
+      {/* Dish photo */}
       <Image
-        src={getDishImage({ name, category, id: dishId })}
+        src={getDishImage({ id: dishId })}
         alt={name}
         fill
         className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
@@ -135,7 +134,7 @@ export function DishPoster({
                   aria-pressed="true"
                   onClick={(e) =>
                     guarded(e, () => {
-                      toggleWatched(dishId!);
+                      toggleWatched(dishId);
                       showToast(`${name} removido dos provados.`);
                     })
                   }
@@ -150,7 +149,7 @@ export function DishPoster({
                   aria-pressed={wantsToEatAgain}
                   onClick={(e) =>
                     guarded(e, () => {
-                      toggleWantToEatAgain(dishId!);
+                      toggleWantToEatAgain(dishId);
                       showToast(
                         wantsToEatAgain
                           ? `${name} removido de “Quero voltar a comer”.`
@@ -175,7 +174,7 @@ export function DishPoster({
                 aria-pressed={isWatchlisted}
                 onClick={(e) =>
                   guarded(e, () => {
-                    toggleWatchlist(dishId!);
+                    toggleWatchlist(dishId);
                     showToast(
                       isWatchlisted
                         ? `${name} removido de “Quero provar”.`

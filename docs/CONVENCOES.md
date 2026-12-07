@@ -37,7 +37,7 @@ Este documento define as regras inegociáveis de engenharia de software e estilo
 - **Sem Código Morto ou Comentado:**
   - Não comitar blocos de código comentado. O histórico do Git existe para recuperar código antigo.
 - **Zero Duplicação (DRY):**
-  - Cálculos fiscais, formatação de moeda em euros (`€`), validação de NIF e composição de classes Tailwind (`cn()`) devem utilizar sempre as funções utilitárias partilhadas em `src/lib/`.
+  - Cálculos fiscais, formatação de moeda em euros (`€`) e validação de NIF devem utilizar sempre as funções utilitárias partilhadas em `src/lib/`.
 - **Validação de Entradas com Zod:**
   - Qualquer dado proveniente do utilizador (formulários) ou de APIs externas (SAP/Moloni) deve ser validado por schemas Zod antes do seu processamento.
 

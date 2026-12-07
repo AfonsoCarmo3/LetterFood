@@ -15,6 +15,7 @@ export function WatchlistSection({ moreHref = "/perfil/quero-provar" }: Watchlis
 
   return (
     <DishSection
+      personal
       title="Quero provar"
       moreHref={moreHref}
       dishes={dishes}

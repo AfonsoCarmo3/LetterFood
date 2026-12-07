@@ -9,6 +9,8 @@ interface DishSectionProps {
   moreHref?: string | null;
   dishes: DishItem[];
   showAuthorRating?: boolean;
+  /** Profile pages: cards show the user's own rating, never a friend's. */
+  personal?: boolean;
   emptyMessage?: string;
 }
 
@@ -17,6 +19,7 @@ export function DishSection({
   moreHref = "#",
   dishes,
   showAuthorRating = true,
+  personal = false,
   emptyMessage,
 }: DishSectionProps) {
   return (
@@ -44,7 +47,7 @@ export function DishSection({
           <StaggerGrid className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4 lg:gap-4.5">
             {dishes.map((dish) => (
               <StaggerItem key={dish.id}>
-                <DishCard dish={dish} showAuthorRating={showAuthorRating} />
+                <DishCard dish={dish} showAuthorRating={showAuthorRating} personal={personal} />
               </StaggerItem>
             ))}
           </StaggerGrid>

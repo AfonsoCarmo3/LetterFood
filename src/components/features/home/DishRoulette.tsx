@@ -18,7 +18,7 @@ import { Reveal } from "@/components/motion/Reveal";
 import { Select } from "@/components/ui/Select";
 import { OpeningBadge } from "@/components/features/restaurants/OpeningBadge";
 import { ALL_DISHES, AVAILABLE_CITIES, getRestaurantForDish } from "@/data/catalogData";
-import { CATEGORY_LABELS } from "@/data/categoryImages";
+import { CATEGORY_LABELS } from "@/data/categories";
 import { getDishImage } from "@/data/dishImages";
 import { useLetterFood } from "@/context/LetterFoodContext";
 import { useToast } from "@/context/ToastContext";
@@ -212,8 +212,8 @@ export function DishRoulette() {
 
               {/* Reel */}
               <div className="relative mx-auto">
+                {/* No key change here: remounting the frame would restart the reel (re-spin). */}
                 <motion.div
-                  key={result ? `${spin!.id}-landed` : "reel"}
                   initial={false}
                   animate={result && !reduceMotion ? { scale: [1, 1.035, 1] } : { scale: 1 }}
                   transition={{ duration: 0.45, ease: "easeOut" }}

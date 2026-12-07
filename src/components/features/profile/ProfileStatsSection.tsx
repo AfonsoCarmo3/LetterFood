@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Crown, Lock } from "lucide-react";
 import { Reveal } from "@/components/motion/Reveal";
 import { ALL_DISHES } from "@/data/catalogData";
-import { CATEGORY_LABELS } from "@/data/categoryImages";
+import { CATEGORY_LABELS } from "@/data/categories";
 import { useLetterFood } from "@/context/LetterFoodContext";
 import { useIsClient } from "@/hooks/useIsClient";
 import { formatEuro } from "@/services/checkout/pricing";
