@@ -114,7 +114,7 @@ const DEMO_TASTED: [string, number][] = [
 export function getDemoSeed(email: string) {
   if (email !== "afonso@letterfood.pt") return {};
   const reviews: Record<string, ReviewItem[]> = {};
-  for (const r of PROFILE_REVIEWS) reviews[r.dishId!] = [r];
+  for (const r of PROFILE_REVIEWS) reviews[r.dishId] = [r];
   return {
     watchedIds: DEMO_TASTED.map(([id]) => id),
     ratings: Object.fromEntries(DEMO_TASTED),

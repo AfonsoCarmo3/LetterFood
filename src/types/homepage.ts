@@ -32,7 +32,7 @@ export interface DishItem {
 export interface ReviewItem {
   id: string;
   /** Catalog dish the review is about. */
-  dishId?: string;
+  dishId: string;
   dishName: string;
   restaurant: string;
   city: string;

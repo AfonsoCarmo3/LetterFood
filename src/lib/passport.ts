@@ -6,9 +6,9 @@ import type { DishCategory, DishItem } from "@/types/homepage";
  * levels by number of stamps and achievements. Pure functions over the user's data.
  */
 
-export type Region = "Norte" | "Centro" | "Lisboa" | "Alentejo" | "Algarve" | "Ilhas";
+export type Region = "Norte" | "Centro" | "Lisboa" | "Alentejo" | "Algarve";
 
-export const REGION_ORDER: Region[] = ["Norte", "Centro", "Lisboa", "Alentejo", "Algarve", "Ilhas"];
+export const REGION_ORDER: Region[] = ["Norte", "Centro", "Lisboa", "Alentejo", "Algarve"];
 
 const CITY_REGION: Record<string, Region> = {
   Braga: "Norte",
@@ -37,9 +37,19 @@ const CITY_REGION: Record<string, Region> = {
   Beja: "Alentejo",
   Faro: "Algarve",
   Lagos: "Algarve",
-  Funchal: "Ilhas",
-  "Ponta Delgada": "Ilhas",
 };
+
+/** Inland cities, for the "Alma do Interior" achievement. */
+const INTERIOR_CITIES = new Set([
+  "Bragança",
+  "Mirandela",
+  "Chaves",
+  "Vila Real",
+  "Viseu",
+  "Seia",
+  "Évora",
+  "Beja",
+]);
 
 export function regionOf(city: string): Region {
   return CITY_REGION[city] ?? "Centro";
@@ -126,7 +136,7 @@ export function buildAchievements(
 ): Achievement[] {
   const tasted = ALL_DISHES.filter((d) => watchedIds.includes(d.id));
   const regions = new Set(stamps.filter((s) => s.unlocked).map((s) => s.region));
-  const islands = stamps.filter((s) => s.region === "Ilhas" && s.unlocked).length;
+  const interior = stamps.filter((s) => INTERIOR_CITIES.has(s.city) && s.unlocked).length;
   const items: Omit<Achievement, "done">[] = [
     {
       id: "francesinha",
@@ -161,12 +171,12 @@ export function buildAchievements(
       goal: 4,
     },
     {
-      id: "ilhas",
-      title: "Ilhéu de Coração",
-      description: "Prova um prato na Madeira e outro nos Açores.",
-      emoji: "🏝️",
-      progress: islands,
-      goal: 2,
+      id: "interior",
+      title: "Alma do Interior",
+      description: "Ganha carimbos em 3 cidades do interior.",
+      emoji: "⛰️",
+      progress: interior,
+      goal: 3,
     },
     {
       id: "critico",

@@ -38,7 +38,7 @@ import {
   getReviewsForDish,
   getSimilarDishes,
 } from "@/data/catalogData";
-import { CATEGORY_LABELS } from "@/data/categoryImages";
+import { CATEGORY_LABELS } from "@/data/categories";
 import { getDishImage } from "@/data/dishImages";
 import { getFriendByName } from "@/data/friends";
 import { useToast } from "@/context/ToastContext";

@@ -56,10 +56,6 @@ export const FRIENDS: FriendProfile[] = [
   },
 ];
 
-export function getFriendById(id: string): FriendProfile | undefined {
-  return FRIENDS.find((f) => f.id === id);
-}
-
 export function getFriendByName(name: string): FriendProfile | undefined {
   return FRIENDS.find((f) => f.name === name);
 }

@@ -11,7 +11,6 @@ export const REGION_COLORS: Record<Region, string> = {
   Lisboa: "#FFB800",
   Alentejo: "#E58E4F",
   Algarve: "#00E054",
-  Ilhas: "#B98CFF",
 };
 
 function hash(value: string): number {

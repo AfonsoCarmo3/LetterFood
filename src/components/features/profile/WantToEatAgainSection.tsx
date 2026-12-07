@@ -16,6 +16,7 @@ export function WantToEatAgainSection({
 
   return (
     <DishSection
+      personal
       title="Quero voltar a comer"
       moreHref={moreHref}
       dishes={dishes}

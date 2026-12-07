@@ -1,6 +1,6 @@
 import type { DishItem, ReviewItem, CommunityListItem, DishCategory } from "@/types/homepage";
 import { MORE_DISHES } from "./moreDishes";
-import { getDishImage } from "./dishImages";
+import { FALLBACK_DISH_IMAGE, getDishImage } from "./dishImages";
 import { EXTRA_DISHES, EXTRA_RESTAURANTS } from "./extraCatalog";
 import { FRIEND_REVIEWS } from "./reviewsData";
 import {
@@ -61,7 +61,7 @@ export const ALL_RESTAURANTS: RestaurantItem[] = [
     name: "Taberna Belga",
     city: "Braga",
     specialty: "Francesinhas & Cervejas Artesanais",
-    rating: 4.8,
+    rating: 3.9,
     dishesCount: 14,
     priceRange: "€€",
     category: "francesinha",
@@ -82,7 +82,7 @@ export const ALL_RESTAURANTS: RestaurantItem[] = [
     name: "Shari Bar",
     city: "Porto",
     specialty: "Sushi & Cozinha Japonesa",
-    rating: 4.5,
+    rating: 3.9,
     dishesCount: 22,
     priceRange: "€€€",
     category: "sushi",
@@ -99,7 +99,7 @@ export const ALL_RESTAURANTS: RestaurantItem[] = [
     name: "Il Forno",
     city: "Braga",
     specialty: "Pizzas em Forno a Lenha",
-    rating: 4.6,
+    rating: 3.6,
     dishesCount: 18,
     priceRange: "€€",
     category: "pizza",
@@ -117,7 +117,7 @@ export const ALL_RESTAURANTS: RestaurantItem[] = [
     name: "Cervejaria Brasão",
     city: "Porto",
     specialty: "Cozinha Tradicional & Francesinhas",
-    rating: 4.9,
+    rating: 3.8,
     dishesCount: 16,
     priceRange: "€€",
     category: "francesinha",
@@ -135,7 +135,7 @@ export const ALL_RESTAURANTS: RestaurantItem[] = [
     name: "Subenshi",
     city: "Aveiro",
     specialty: "Sushi de Autor",
-    rating: 4.7,
+    rating: 4.0,
     dishesCount: 25,
     priceRange: "€€€",
     category: "sushi",
@@ -155,7 +155,7 @@ export const ALL_RESTAURANTS: RestaurantItem[] = [
     name: "Retrogusto 22",
     city: "Braga",
     specialty: "Pizza Napolitana",
-    rating: 4.8,
+    rating: 4.1,
     dishesCount: 12,
     priceRange: "€€",
     category: "pizza",
@@ -172,7 +172,7 @@ export const ALL_RESTAURANTS: RestaurantItem[] = [
     name: "Solar dos Presuntos",
     city: "Lisboa",
     specialty: "Gastronomia Minhota & Tradicional",
-    rating: 4.9,
+    rating: 4.2,
     dishesCount: 30,
     priceRange: "€€€",
     category: "tradicional",
@@ -192,7 +192,7 @@ export const ALL_RESTAURANTS: RestaurantItem[] = [
     name: "Manteigaria",
     city: "Lisboa",
     specialty: "Pastelaria Portuguesa",
-    rating: 4.9,
+    rating: 4.2,
     dishesCount: 4,
     priceRange: "€",
     category: "sobremesa",
@@ -209,7 +209,7 @@ export const ALL_RESTAURANTS: RestaurantItem[] = [
     name: "Adega dos Sabores",
     city: "Guimarães",
     specialty: "Cozinha Minhota",
-    rating: 4.6,
+    rating: 3.9,
     dishesCount: 20,
     priceRange: "€€",
     category: "tradicional",
@@ -229,7 +229,7 @@ export const ALL_RESTAURANTS: RestaurantItem[] = [
     name: "O Pescador",
     city: "Matosinhos",
     specialty: "Peixe Grelhado & Marisco",
-    rating: 4.7,
+    rating: 4.2,
     dishesCount: 24,
     priceRange: "€€€",
     category: "marisco",
@@ -249,7 +249,7 @@ export const ALL_RESTAURANTS: RestaurantItem[] = [
     name: "Tasca da Ribeira",
     city: "Porto",
     specialty: "Francesinhas & Petiscos",
-    rating: 4.5,
+    rating: 3.6,
     dishesCount: 15,
     priceRange: "€",
     category: "francesinha",
@@ -266,7 +266,7 @@ export const ALL_RESTAURANTS: RestaurantItem[] = [
     name: "Smash Club",
     city: "Lisboa",
     specialty: "Smash Burgers",
-    rating: 4.5,
+    rating: 3.8,
     dishesCount: 9,
     priceRange: "€",
     category: "hamburguer",
@@ -283,7 +283,7 @@ export const ALL_RESTAURANTS: RestaurantItem[] = [
     name: "Burger Lab",
     city: "Porto",
     specialty: "Hambúrgueres de Autor",
-    rating: 4.4,
+    rating: 4.0,
     dishesCount: 11,
     priceRange: "€€",
     category: "hamburguer",
@@ -304,7 +304,7 @@ export const ALL_RESTAURANTS: RestaurantItem[] = [
     name: "Brasa Viva",
     city: "Coimbra",
     specialty: "Churrasqueira & Leitão",
-    rating: 4.7,
+    rating: 3.8,
     dishesCount: 17,
     priceRange: "€€",
     category: "carne",
@@ -324,7 +324,7 @@ export const ALL_RESTAURANTS: RestaurantItem[] = [
     name: "Casa Doce",
     city: "Coimbra",
     specialty: "Doçaria Conventual",
-    rating: 4.8,
+    rating: 4.1,
     dishesCount: 12,
     priceRange: "€",
     category: "sobremesa",
@@ -341,7 +341,7 @@ export const ALL_RESTAURANTS: RestaurantItem[] = [
     name: "Forno da Sé",
     city: "Viseu",
     specialty: "Assados em Forno a Lenha",
-    rating: 4.6,
+    rating: 3.8,
     dishesCount: 10,
     priceRange: "€€",
     category: "carne",
@@ -358,7 +358,7 @@ export const ALL_RESTAURANTS: RestaurantItem[] = [
     name: "Maré Alta",
     city: "Faro",
     specialty: "Arrozes & Cataplanas",
-    rating: 4.8,
+    rating: 4.0,
     dishesCount: 19,
     priceRange: "€€€",
     category: "marisco",
@@ -378,7 +378,7 @@ export const ALL_RESTAURANTS: RestaurantItem[] = [
     name: "Cais 7",
     city: "Setúbal",
     specialty: "Choco Frito & Peixe do Sado",
-    rating: 4.6,
+    rating: 4.0,
     dishesCount: 14,
     priceRange: "€€",
     category: "marisco",
@@ -398,7 +398,7 @@ export const ALL_RESTAURANTS: RestaurantItem[] = [
     name: "Celeiro Alentejano",
     city: "Évora",
     specialty: "Cozinha Alentejana",
-    rating: 4.7,
+    rating: 3.9,
     dishesCount: 21,
     priceRange: "€€",
     category: "tradicional",
@@ -418,7 +418,7 @@ export const ALL_RESTAURANTS: RestaurantItem[] = [
     name: "Taberna do Lima",
     city: "Viana do Castelo",
     specialty: "Cozinha do Alto Minho",
-    rating: 4.6,
+    rating: 4.0,
     dishesCount: 16,
     priceRange: "€€",
     category: "tradicional",
@@ -438,7 +438,7 @@ export const ALL_RESTAURANTS: RestaurantItem[] = [
     name: "Kaizen Sushi",
     city: "Lisboa",
     specialty: "Omakase & Sushi Contemporâneo",
-    rating: 4.8,
+    rating: 4.1,
     dishesCount: 18,
     priceRange: "€€€",
     category: "sushi",
@@ -455,7 +455,7 @@ export const ALL_RESTAURANTS: RestaurantItem[] = [
     name: "Nonna Rosa",
     city: "Guimarães",
     specialty: "Pizzaria Italiana",
-    rating: 4.6,
+    rating: 4.2,
     dishesCount: 13,
     priceRange: "€€",
     category: "pizza",
@@ -488,18 +488,12 @@ export function getDishesByRestaurant(restaurantName: string): DishItem[] {
   return ALL_DISHES.filter((d) => d.restaurant === restaurantName);
 }
 
-/** Cover photo of a restaurant: its best rated dish, or a photo of its main category. */
+/** Cover photo of a restaurant: the photo of its best rated dish. */
 export function getRestaurantImage(restaurant: RestaurantItem): string {
   const signature = getDishesByRestaurant(restaurant.name).sort(
     (a, b) => (b.rating ?? 0) - (a.rating ?? 0),
   )[0];
-  return signature
-    ? getDishImage(signature)
-    : getDishImage({
-        name: restaurant.specialty,
-        category: restaurant.category,
-        id: restaurant.id,
-      });
+  return signature ? getDishImage(signature) : FALLBACK_DISH_IMAGE;
 }
 
 /** The partner restaurant a catalog dish belongs to (matched by name). */

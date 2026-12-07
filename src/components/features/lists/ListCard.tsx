@@ -4,8 +4,7 @@ import Image from "next/image";
 import { Heart, Layers, Star } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { MOTION_DURATION, MOTION_EASE } from "@/components/motion/tokens";
-import { FALLBACK_CATEGORY_IMAGE } from "@/data/categoryImages";
-import { getDishImage } from "@/data/dishImages";
+import { FALLBACK_DISH_IMAGE, getDishImage } from "@/data/dishImages";
 import type { DishItem } from "@/types/homepage";
 
 interface ListCardProps {
@@ -73,7 +72,7 @@ export function ListCard({
               className="absolute w-[96px] sm:w-[104px] aspect-[2/3] rounded-lg overflow-hidden border border-white/20 shadow-2xl bg-zinc-900"
             >
               <Image
-                src={dish ? getDishImage(dish) : FALLBACK_CATEGORY_IMAGE}
+                src={dish ? getDishImage(dish) : FALLBACK_DISH_IMAGE}
                 alt={dish?.name ?? ""}
                 fill
                 className="object-cover"
