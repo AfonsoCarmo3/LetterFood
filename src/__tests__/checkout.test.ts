@@ -76,3 +76,30 @@ describe("Pro checkout (SAP + Moloni ready)", () => {
     }
   });
 });
+
+describe("POST /api/checkout/subscription (server route)", () => {
+  const post = async (body: unknown) => {
+    const { POST } = await import("@/app/api/checkout/subscription/route");
+    return POST(
+      new Request("http://localhost/api/checkout/subscription", {
+        method: "POST",
+        body: JSON.stringify(body),
+      }),
+    );
+  };
+
+  it("runs SAP, Moloni and n8n on the server and returns the ids", async () => {
+    const response = await post(request);
+    expect(response.status).toBe(200);
+    const result = await response.json();
+    expect(result.sapBusinessPartnerId).toMatch(/^BP\d+$/);
+    expect(result.moloniDocumentId).toBeGreaterThan(0);
+    expect(result.amount).toBe(PRO_PRICES.monthly);
+  });
+
+  it("rejects an invalid NIF with 400 before calling SAP", async () => {
+    const response = await post({ ...request, customer: { ...request.customer, vat: "123" } });
+    expect(response.status).toBe(400);
+    expect((await response.json()).error).toBe("NIF português inválido.");
+  });
+});

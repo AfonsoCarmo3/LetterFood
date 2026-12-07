@@ -18,7 +18,6 @@ import {
   Landmark,
 } from "lucide-react";
 import { useLetterFood } from "@/context/LetterFoodContext";
-import { isValidPortugueseNif, PT_POSTAL_CODE_REGEX } from "@/lib/validation";
 import {
   CHECKOUT_STEPS,
   PRO_PRICES,
@@ -32,21 +31,9 @@ import {
   type CheckoutStepStatus,
   type PaymentMethod,
 } from "@/services/checkout";
+import { checkoutCustomerSchema, paymentMethodSchema } from "@/services/checkout/schema";
 
-const checkoutSchema = z.object({
-  name: z.string().trim().min(2, "Indica o nome para a fatura."),
-  email: z.string().trim().email("Email inválido."),
-  vat: z.string().trim().refine(isValidPortugueseNif, "NIF português inválido."),
-  phone: z
-    .string()
-    .trim()
-    .optional()
-    .refine((v) => !v || /^(\+351\s?)?[239]\d{8}$/.test(v), "Telefone português inválido."),
-  address: z.string().trim().min(3, "Indica a morada."),
-  zipCode: z.string().trim().regex(PT_POSTAL_CODE_REGEX, "Formato 0000-000."),
-  city: z.string().trim().min(2, "Indica a localidade."),
-  paymentMethod: z.enum(["multibanco", "mbway", "card"]),
-});
+const checkoutSchema = checkoutCustomerSchema.extend({ paymentMethod: paymentMethodSchema });
 
 type CheckoutFormValues = z.infer<typeof checkoutSchema>;
 

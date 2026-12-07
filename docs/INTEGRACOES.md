@@ -133,12 +133,21 @@ O frontend (`/planos` → `CheckoutModal`) já recolhe os dados de faturação, 
 - **Modo simulação (por omissão):** `NEXT_PUBLIC_USE_MOCK_CHECKOUT=true`. O browser executa os passos contra os mocks existentes de SAP e Moloni.
 - **Modo real:** `NEXT_PUBLIC_USE_MOCK_CHECKOUT=false`. O browser faz `POST /api/checkout/subscription` com um `CheckoutRequest` e espera um `CheckoutResult` (ver `src/services/checkout/types.ts`). As credenciais SAP/Moloni ficam só no servidor.
 
-O route handler a implementar no backend deve, por esta ordem:
+A rota `POST /api/checkout/subscription` (`src/app/api/checkout/subscription/route.ts`) já existe. Valida o pedido com Zod (`src/services/checkout/schema.ts`, o mesmo esquema do formulário) e executa `runCheckout()` (`src/services/checkout/flow.ts`), por esta ordem:
 
 1. `sapService.getCustomerByVat(nif)` ou `sapService.createCustomer(buildSapBusinessPartnerPayload(customer))`
 2. `moloniService.getCustomerByVat(nif)` ou `moloniService.createCustomer(buildMoloniCustomerPayload(customer))`
 3. `moloniService.createInvoiceReceipt(buildMoloniInvoiceReceiptPayload(request, moloniCustomerId))`
 4. `n8nService.triggerSubscriptionWebhook(orderId, ...)`
+
+Cada serviço segue a sua própria flag (`USE_MOCK_SAP`, `USE_MOCK_MOLONI`), por isso é possível ligar o SAP real e manter o Moloni em simulação. Responde `400` a pedidos inválidos e `502` quando um sistema externo falha.
+
+### 5.1 Ligar o SAP real (passo a passo)
+
+1. Criar `.env.local` com `USE_MOCK_SAP=false`, `SAP_USER`, `SAP_PASSWORD` e `NEXT_PUBLIC_USE_MOCK_CHECKOUT=false` (manter `USE_MOCK_MOLONI=true`).
+2. `docker compose up -d --force-recreate app` (as variáveis só são lidas no arranque).
+3. Abrir `/api/health/integrations` e confirmar `sap.mode: "live"` com produtos.
+4. Comprar o Pro em `/planos`: o Business Partner é criado no SAP (procurar no SAP pelo NIF em `SearchTerm1`).
 
 Os builders de payload (`src/services/checkout/payloads.ts`) já estão prontos e testados. O servidor só tem de preencher os IDs que dependem da conta Moloni: `company_id`, `document_set_id`, `product_id`, `tax_id` e `payment_method_id`.
 
