@@ -90,9 +90,15 @@ export class SapClient implements ISapService {
         Cookie: cookie,
         "Content-Type": "application/json",
       };
-
+      const parts = (data.BusinessPartnerFullName ?? "").trim().split(/\s+/);
+      const firstName = parts.length > 1 ? parts.slice(0, -1).join(" ") : parts[0];
+      const lastName = parts.length > 1 ? parts[parts.length - 1] : parts[0];
       const body = {
-        ...data,
+        BusinessPartnerCategory: data.BusinessPartnerCategory,
+        BusinessPartnerGrouping: "0001",
+        FirstName: firstName,
+        LastName: lastName,
+        SearchTerm1: data.SearchTerm1,
         to_BusinessPartnerRole: [{ BusinessPartnerRole: "FLCU01" }],
       };
       const draft = await this.api.post(`${base}/C_BusinessPartner`, body, { headers });
@@ -111,16 +117,23 @@ export class SapClient implements ISapService {
         .join("&");
 
       await this.api.post(`${base}/C_BusinessPartnerPreparation?${query}`, null, { headers });
-      const activation = await this.api.post(`${base}/C_BusinessPartnerActivation?${query}`, null, {
-        headers,
-      });
 
-      const result = activation.data?.d;
-      const sapId = result?.BusinessPartner ?? result?.C_BusinessPartnerActivation?.BusinessPartner;
-      if (!sapId) {
-        return { success: false, error: "Ativação concluída sem número de Business Partner" };
+      // No s20 a ativação falha (400 "At least 1 role should be maintained").
+      // O docente confirmou que o rascunho é suficiente; tentamos ativar sem bloquear.
+      try {
+        const activation = await this.api.post(
+          `${base}/C_BusinessPartnerActivation?${query}`,
+          null,
+          { headers },
+        );
+        const result = activation.data?.d;
+        const activeId =
+          result?.BusinessPartner ?? result?.C_BusinessPartnerActivation?.BusinessPartner;
+        if (activeId) return { success: true, sapId: activeId };
+      } catch {
+        // mantém o rascunho
       }
-      return { success: true, sapId };
+      return { success: true, sapId: draftUuid };
     } catch (err: unknown) {
       const sapMessage = (
         err as { response?: { data?: { error?: { message?: { value?: string } } } } }
