@@ -51,6 +51,16 @@ export interface MoloniCustomerPayload {
   country_id: number;
   email?: string;
   phone?: string;
+  /** Customer code (Moloni requires it; filled by the server with customers/getNextNumber). */
+  number?: string;
+  language_id?: number;
+  maturity_date_id?: number;
+  payment_method_id?: number;
+  salesman_id?: number;
+  payment_day?: number;
+  discount?: number;
+  credit_limit?: number;
+  delivery_method_id?: number;
 }
 
 export interface MoloniInvoiceReceiptPayload {
@@ -70,8 +80,12 @@ export interface MoloniInvoiceReceiptPayload {
       value: number;
     }>;
   }>;
-  payment_method: Array<{
+  /** 0 = draft, 1 = closed. Filled by the server (MOLONI_DOCUMENT_STATUS). */
+  status?: number;
+  maturity_date_id?: number;
+  payments: Array<{
     payment_method_id: number;
+    date: string;
     value: number;
   }>;
 }

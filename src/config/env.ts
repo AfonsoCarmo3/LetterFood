@@ -30,6 +30,15 @@ const envSchema = z.object({
   MOLONI_USERNAME: z.string().default("user@example.com"),
   MOLONI_PASSWORD: z.string().default("password"),
   MOLONI_COMPANY_ID: z.coerce.number().default(0),
+  // IDs obtained from the Moloni API (see docs/INTEGRACOES.md, section 2.4). 0 = not configured yet.
+  MOLONI_DOCUMENT_SET_ID: z.coerce.number().default(0),
+  MOLONI_PRODUCT_ID: z.coerce.number().default(0),
+  MOLONI_TAX_ID: z.coerce.number().default(0),
+  MOLONI_PAYMENT_METHOD_ID: z.coerce.number().default(0),
+  MOLONI_MATURITY_DATE_ID: z.coerce.number().default(0),
+  MOLONI_LANGUAGE_ID: z.coerce.number().default(0),
+  // 0 = draft (default, safe for tests), 1 = closed/issued document.
+  MOLONI_DOCUMENT_STATUS: z.coerce.number().int().min(0).max(1).default(0),
 
   // n8n
   N8N_WEBHOOK_URL: z.string().url().optional(),
