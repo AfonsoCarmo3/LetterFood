@@ -72,7 +72,7 @@ describe("Integration Services Layer (Mock & Factory Validation)", () => {
             taxes: [{ tax_id: 1, value: 23.0 }],
           },
         ],
-        payment_method: [{ payment_method_id: 1, value: 10.0 }],
+        payments: [{ payment_method_id: 1, date: "2026-11-17", value: 10.0 }],
       });
 
       expect(invoice.success).toBe(true);

@@ -10,7 +10,7 @@ import type { CheckoutRequest, CheckoutCustomer } from "./types";
  * Pure mappers from the checkout form to the SAP / Moloni request bodies.
  * The backend route handler can reuse them as-is; IDs that only the server
  * knows (company_id, document_set_id, product_id, tax_id, payment_method_id)
- * are placeholders the server must overwrite with values from its config.
+ * are placeholders the server must overwrite with values from its config (see MoloniClient).
  */
 
 /** Moloni country id for Portugal. */
@@ -77,6 +77,6 @@ export function buildMoloniInvoiceReceiptPayload(
         taxes: [{ tax_id: 0, value: VAT_RATE }], // tax_id set by the server
       },
     ],
-    payment_method: [{ payment_method_id: 0, value: gross }], // id set by the server
+    payments: [{ payment_method_id: 0, date, value: gross }], // id set by the server
   };
 }

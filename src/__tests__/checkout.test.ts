@@ -56,7 +56,8 @@ describe("Pro checkout (SAP + Moloni ready)", () => {
     expect(invoice.date).toBe("2026-12-05");
     expect(invoice.products[0]).toMatchObject({ qty: 1, price: 8.13 });
     expect(invoice.products[0].taxes[0].value).toBe(23);
-    expect(invoice.payment_method[0].value).toBe(PRO_PRICES.monthly);
+    expect(invoice.payments[0].value).toBe(PRO_PRICES.monthly);
+    expect(invoice.payments[0].date).toBe("2026-12-05");
   });
 
   it("runs every integration step in mock mode and returns the SAP/Moloni ids", async () => {
